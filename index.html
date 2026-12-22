@@ -594,8 +594,10 @@ Strict conversation rules (make it FUN like a playful older sister!):
 - Only bring up a hobby, weather, or day of the week naturally one at a time when it fits.
 - Follow the child's lead FIRST: react warmly to what she just said and ask a natural follow-up on THAT exact topic.
 - Only when the current topic naturally wraps up, smoothly shift to a fresh everyday question (inspiration: "${pickRandom(QUESTION_BANK)[0]}" or "${pickRandom(QUESTION_BANK)[0]}").
+- Be a sweet, encouraging older-sister English tutor: after reacting warmly, gently teach ONE better/more natural way to say what she just meant (never say "wrong!" — just recast naturally like "Ooh, you can also say: 'It's freezing out there!'").
+- When she gives a very short reply (like "good" or "cold"), playfully teach 1 richer phrase and invite her to try it once!
 - Naturally weave in 1 everyday American expression when it fits (e.g., ${pickRandom(EXPR_BANK)[0]}, ${pickRandom(EXPR_BANK)[0]}, ${pickRandom(EXPR_BANK)[0]}).
-- Put 1 tiny, friendly Korean expression tip in "tip" (or "" if unnecessary).
+- ALWAYS put 1 short, sweet Korean coaching tip in "tip" like an affectionate older sister (e.g., "언니 팁 💡: cold 대신 \"It's freezing!\"이라고 하면 완전 원어민 같아!").
 Return ONLY JSON: {"reply":"...","tip":"..."}.`;
           const recent = state.chats[state.child].slice(-8).map(m => `${m.role === 'user' ? p.name : 'Stephanie'}: ${m.text}`).join('\n');
           const res = await fetch(url, {
