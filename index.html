@@ -1,1 +1,1136 @@
-google-site-verification: google48c61c26acb7e26a.html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stephanie와 함께하는 영어 수다 — Chloe &amp; Bella</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(155deg, #f8f4ff 0%, #fff7fb 50%, #f0f6ff 100%);
+      color: #2c203e;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      box-shadow: 0 10px 30px -12px rgba(91, 33, 182, 0.14);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 55%, #ec4899 100%);
+      color: #fff;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.45); }
+    .btn-primary:active { transform: translateY(0); }
+
+    /* Live Tutor Gestures */
+    @keyframes idleBreathe {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.02) translateY(-3px); }
+    }
+    @keyframes listenTilt {
+      0%, 100% { transform: scale(1.03) rotate(-1.5deg) translateY(-2px); }
+      50% { transform: scale(1.04) rotate(0.8deg) translateY(-5px); }
+    }
+    @keyframes talkNod {
+      0%, 100% { transform: scale(1.02) translateY(0px) rotate(0deg); }
+      30% { transform: scale(1.04) translateY(-5px) rotate(1deg); }
+      70% { transform: scale(1.025) translateY(-2px) rotate(-0.8deg); }
+    }
+    @keyframes happyHop {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      35% { transform: scale(1.05) translateY(-10px); }
+      70% { transform: scale(1.02) translateY(-4px); }
+    }
+    @keyframes waveBar {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(236, 72, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+    }
+
+    .tutor-img { transform-origin: center 65%; transition: filter 0.3s ease; }
+    .tutor-idle { animation: idleBreathe 4.2s ease-in-out infinite; }
+    .tutor-listening { animation: listenTilt 2.2s ease-in-out infinite; filter: brightness(1.03); }
+    .tutor-speaking { animation: talkNod 1.1s ease-in-out infinite; filter: brightness(1.04) saturate(1.04); }
+    .tutor-happy { animation: happyHop 0.7s ease-in-out 2; }
+    .mic-pulse { animation: pulseMic 1.4s infinite ease-out; }
+
+    .wave-bar {
+      width: 4px; height: 6px; border-radius: 99px;
+      background: linear-gradient(180deg, #ffffff, #fde68a);
+    }
+    .wave-on .wave-bar:nth-child(1) { animation: waveBar 0.45s ease-in-out infinite; }
+    .wave-on .wave-bar:nth-child(2) { animation: waveBar 0.34s ease-in-out 0.1s infinite; }
+    .wave-on .wave-bar:nth-child(3) { animation: waveBar 0.5s ease-in-out 0.2s infinite; }
+    .wave-on .wave-bar:nth-child(4) { animation: waveBar 0.38s ease-in-out 0.08s infinite; }
+    .wave-on .wave-bar:nth-child(5) { animation: waveBar 0.48s ease-in-out 0.16s infinite; }
+
+    .stage-video {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center top;
+      opacity: 0; transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1); will-change: opacity;
+      pointer-events: none;
+    }
+    .stage-video.active { opacity: 1; }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.28); border-radius: 999px; }
+  </style>
+</head>
+<body class="overflow-x-hidden p-3 sm:p-5">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 max-w-[92vw]">
+    <div id="toastText" class="bg-[#2c203e] text-white text-sm font-medium px-4 py-2.5 rounded-full shadow-xl whitespace-nowrap overflow-hidden text-ellipsis"></div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-purple-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-[#2c203e]">설정</h2>
+        <button id="closeSettingsBtn" type="button" class="p-2 rounded-full hover:bg-purple-50 text-purple-600" aria-label="닫기">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3.5 text-sm">
+        <div>
+          <label for="apiKeyInput" class="block font-bold text-purple-900 mb-1">Gemini API Key (선택)</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza... (이 태블릿 브라우저에만 저장)" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-400" />
+          <p class="text-[11px] text-purple-700/75 mt-1 leading-relaxed">키를 넣으면 <b>책 사진 문장 추출</b>과 <b>실시간 AI 대화</b>가 켜집니다. 키 없이도 체험 모드로 대화·쉐도잉이 가능합니다.</p>
+        </div>
+        <div>
+          <label for="voiceSelect" class="block font-bold text-purple-900 mb-1">스테파니 목소리</label>
+          <select id="voiceSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-white focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
+        </div>
+        <div>
+          <div class="flex justify-between font-bold text-purple-900 mb-1">
+            <span>말하기 속도</span>
+            <span id="speedLabel" class="text-purple-600">0.95x</span>
+          </div>
+          <input id="speedSlider" type="range" min="0.7" max="1.15" step="0.05" value="0.95" class="w-full accent-purple-600" />
+        </div>
+      </div>
+      <div class="pt-3 border-t border-purple-100 space-y-2">
+        <p class="text-xs font-extrabold text-purple-900">Google Flow 영상 4개 연결 (선택 · 월 구독료 \$0)</p>
+        <p class="text-[11px] text-purple-700/80">Flow에서 만든 MP4 클립을 올리면 상태에 따라 자연스럽게 전환됩니다.</p>
+        <label class="mb-1.5 block cursor-pointer px-3 py-2 rounded-xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-800 font-bold text-xs text-center">
+          🖼️ 간판(대표) 사진 직접 바꾸기
+          <input id="coverImgInput" type="file" accept="image/*" class="hidden" />
+        </label>
+        <label class="mb-1.5 block cursor-pointer px-3 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:opacity-95 text-white font-bold text-xs text-center shadow-sm">
+          ✨ 전체 클립 한꺼번에 자동 분류하기 (22개 한번에 선택)
+          <input id="bulkClipInput" type="file" accept="video/mp4,video/webm" multiple class="hidden" />
+        </label>
+        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+          <label class="cursor-pointer px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 font-bold text-purple-800 text-center">
+            <span id="lbl-vid-idle">대기 (idle)</span>
+            <input type="file" accept="video/mp4,video/webm" data-slot="idle" multiple class="clip-input hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 font-bold text-purple-800 text-center">
+            <span id="lbl-vid-listening">듣기 (listening)</span>
+            <input type="file" accept="video/mp4,video/webm" data-slot="listening" multiple class="clip-input hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 font-bold text-purple-800 text-center">
+            <span id="lbl-vid-speaking">말하기 (speaking)</span>
+            <input type="file" accept="video/mp4,video/webm" data-slot="speaking" multiple class="clip-input hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 font-bold text-purple-800 text-center">
+            <span id="lbl-vid-happy">칭찬 (happy)</span>
+            <input type="file" accept="video/mp4,video/webm" data-slot="happy" multiple class="clip-input hidden" />
+          </label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="saveSettingsBtn" type="button" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-bold shadow">저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Tablet Layout -->
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Minimal Top Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-3.5 px-1">
+      <div class="flex items-center gap-2.5">
+        <span class="text-lg sm:text-xl font-extrabold text-[#2c203e] tracking-tight">Stephanie 영어 수다</span>
+        <span id="levelBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="bg-white/90 border border-purple-200 p-1 rounded-2xl flex items-center gap-1 shadow-sm">
+          <button data-child="chloe" class="child-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-700 text-white shadow-sm">Chloe</button>
+          <button data-child="bella" class="child-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-purple-700 hover:bg-purple-50">Bella</button>
+        </div>
+        <button id="openSettingsBtn" type="button" class="p-2.5 rounded-2xl bg-white/90 border border-purple-200 text-purple-700 hover:bg-purple-50 shadow-sm" aria-label="설정">
+          <i data-lucide="settings" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Tablet Split Screen: Big Stephanie Left + Chat/Upload Right -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+
+      <!-- LEFT: BIG LIVE TUTOR (STEPHANIE) -->
+      <aside class="md:col-span-5 glass rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between">
+        <div class="relative w-full aspect-[4/5] max-h-[470px] rounded-3xl overflow-hidden ring-4 ring-purple-200/80 shadow-xl bg-purple-100">
+          <img id="tutorImg" src="data:image/jpeg;base64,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" alt="스테파니 선생님" class="tutor-img tutor-idle w-full h-full object-cover object-top" />
+          <video id="vid-idle" class="stage-video" style="display:none" muted loop playsinline autoplay></video>
+          <video id="vid-listening" class="stage-video" style="display:none" muted loop playsinline autoplay></video>
+          <video id="vid-speaking" class="stage-video" style="display:none" muted loop playsinline autoplay></video>
+          <video id="vid-happy" class="stage-video" muted loop playsinline autoplay style="display:none"></video>
+          <video id="stageA" class="stage-video" muted playsinline preload="auto"></video>
+          <video id="stageB" class="stage-video" muted playsinline preload="auto"></video>
+          <span id="statusBadge" class="absolute top-3 left-3 inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-black/50 text-white backdrop-blur-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="statusText">준비 완료</span>
+          </span>
+          <div id="waveBox" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-4 py-2 rounded-full bg-purple-800/80 backdrop-blur-sm shadow-lg">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+        </div>
+
+        <div class="w-full mt-4 flex items-center gap-2.5">
+          <button id="bigMicBtn" type="button" class="btn-primary flex-1 py-4 px-5 rounded-2xl text-base font-extrabold flex items-center justify-center gap-2 shadow-lg">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+            <span id="bigMicLabel">말하기</span>
+          </button>
+          <button id="repeatBtn" type="button" class="py-4 px-4 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-bold text-sm flex items-center justify-center gap-1.5 transition-colors" aria-label="다시 듣기">
+            <i data-lucide="volume-2" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </aside>
+
+      <!-- RIGHT: ONLY TWO TABS (대화하기 / 자료 업로드) -->
+      <main class="md:col-span-7 glass rounded-3xl overflow-hidden flex flex-col min-h-[540px]">
+
+        <!-- Only 2 Big Tabs -->
+        <nav class="grid grid-cols-2 p-2 gap-2 bg-purple-50/80 border-b border-purple-100">
+          <button id="tabChatBtn" type="button" class="py-3 rounded-2xl text-sm sm:text-base font-extrabold transition-all bg-purple-700 text-white shadow flex items-center justify-center gap-2">
+            <i data-lucide="message-circle" class="w-5 h-5"></i> 대화하기
+          </button>
+          <button id="tabUploadBtn" type="button" class="py-3 rounded-2xl text-sm sm:text-base font-extrabold transition-all text-purple-700 hover:bg-white/80 flex items-center justify-center gap-2">
+            <i data-lucide="camera" class="w-5 h-5"></i> 자료 업로드
+          </button>
+        </nav>
+
+        <!-- PANEL 1: 대화하기 -->
+        <section id="panelChat" class="flex-1 flex flex-col min-h-0">
+          <div id="chatMessages" class="chat-scroll flex-1 p-4 sm:p-5 space-y-3 overflow-y-auto max-h-[430px]"></div>
+
+          <div class="px-3 sm:px-4 pt-2.5 pb-1 bg-white/95 border-t border-purple-100 flex flex-wrap gap-1.5">
+            <button id="randQBtn" type="button" class="px-3 py-1.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold transition">🎲 랜덤 질문</button>
+            <button id="hintABtn" type="button" class="px-3 py-1.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-900 text-xs font-bold transition">💡 답변 힌트</button>
+            <button id="randExprBtn" type="button" class="px-3 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">🇺🇸 미국식 표현</button>
+          </div>
+          <div class="p-3 sm:p-4 bg-white/95 flex items-center gap-2">
+          <input id="chatInput" type="text" placeholder="영어로 말하거나 입력하세요..." class="flex-1 min-w-0 px-4 py-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 focus:outline-none focus:ring-2 focus:ring-purple-400 text-sm sm:text-base" />
+            <button id="sendBtn" type="button" class="px-5 py-3.5 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm sm:text-base transition-colors shrink-0">전송</button>
+          </div>
+        </section>
+
+        <!-- PANEL 2: 자료 업로드 (+ inline 5회 쉐도잉) -->
+        <section id="panelUpload" class="hidden flex-1 p-4 sm:p-5 space-y-4 overflow-y-auto max-h-[520px]">
+          <div class="border-2 border-dashed border-purple-300 rounded-3xl p-5 text-center bg-purple-50/40">
+            <input id="photoInput" type="file" accept="image/*" capture="environment" class="hidden" />
+            <img id="photoPreview" alt="책 사진 미리보기" class="hidden max-h-40 mx-auto rounded-2xl shadow mb-3 object-contain" />
+            <button id="uploadPhotoBtn" type="button" class="btn-primary px-6 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold shadow inline-flex items-center gap-2">
+              <i data-lucide="camera" class="w-5 h-5"></i> 책 사진 찍기 / 올리기
+            </button>
+            <button id="extractBtn" type="button" class="hidden ml-2 px-5 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">문장 뽑기</button>
+            <p id="ocrStatus" class="text-xs text-purple-700 mt-2 font-medium"></p>
+          </div>
+
+          <!-- Inline 5x Shadowing Card (appears right here!) -->
+          <div id="shadowCard" class="rounded-3xl bg-gradient-to-br from-purple-50 via-white to-pink-50 border border-purple-200 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span id="storyTitleBadge" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800"></span>
+              <span id="sentCounter" class="text-xs font-bold text-purple-600"></span>
+            </div>
+            <p id="sentEn" class="text-lg sm:text-xl font-extrabold text-[#2c203e] leading-snug"></p>
+            <p id="sentKo" class="text-xs sm:text-sm font-medium text-purple-700/85"></p>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div id="starRow" class="flex items-center gap-1.5"></div>
+              <div class="flex items-center gap-1.5">
+                <button id="listenSentBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-900 text-xs font-bold">듣기</button>
+                <button id="doneOnceBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold">+1회</button>
+                <button id="nextSentBtn" type="button" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold">다음</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Story Picker -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button data-story="chloe_day" class="story-btn text-left p-3 rounded-2xl bg-white border border-purple-200 hover:bg-purple-50 text-xs font-bold text-[#2c203e]">클로이 맞춤 이야기</button>
+            <button data-story="bella_day" class="story-btn text-left p-3 rounded-2xl bg-white border border-pink-200 hover:bg-pink-50 text-xs font-bold text-[#2c203e]">벨라 맞춤 이야기</button>
+            <button data-story="cats_hunters" class="story-btn text-left p-3 rounded-2xl bg-white border border-amber-200 hover:bg-amber-50 text-xs font-bold text-[#2c203e]">데몬헌터스 &amp; 고양이</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const PROFILES = {
+      chloe: {
+        name: 'Chloe', koName: '클로이',
+        badge: '서강초 1학년 · 곧 2학년 · 중상급',
+        speed: 0.95,
+        defaultStory: 'chloe_day',
+        bio: 'Chloe is a Korean girl in 1st grade at Sogang Elementary (soon 2nd grade). She practices piano, performs hula hooping at talent shows, loves inline skating, drawing, LEGO, and cozy time at home. She and her sister Bella are super into Demon Hunters and love cats (cannot keep one due to allergies).',
+        levelGuide: 'confident elementary English speaker (natural, slightly richer 2nd-3rd grade American English)',
+        greeting: 'Hey Chloe! How is your day going?'
+      },
+      bella: {
+        name: 'Bella', koName: '벨라',
+        badge: '배영유치원 7살 · 입문',
+        speed: 0.8,
+        defaultStory: 'bella_day',
+        bio: 'Bella is a 7-year-old Korean girl with long hair at Baeyoung Kindergarten, starting elementary school soon with her older sister Chloe. She loves playing outside, collecting tiny cute things, and making friends easily. She and Chloe love Demon Hunters and cute cats (cannot keep one due to allergies).',
+        levelGuide: '7-year-old beginner (very short, simple, warm 1-2 sentences with easy words and A/B choice questions)',
+        greeting: 'Hi Bella! How are you feeling today?'
+      }
+    };
+
+    const STORIES = {
+      chloe_day: {
+        title: "Chloe's Cozy Day",
+        sentences: [
+          { en: 'After school at Sogang Elementary, Chloe loves coming home.', ko: '서강초 수업이 끝나면 클로이는 집에 오는 걸 좋아해요.' },
+          { en: 'First, she practices a cheerful song on the piano.', ko: '먼저 피아노로 신나는 곡을 연습해요.' },
+          { en: 'Her hula hoop trick makes everyone cheer!', ko: '훌라우프 묘기는 모두를 환호하게 만들어요!' },
+          { en: 'She builds colorful castles with LEGO and draws pictures.', ko: '레고로 알록달록한 성을 만들고 그림을 그려요.' }
+        ]
+      },
+      bella_day: {
+        title: "Bella's Tiny Treasures",
+        sentences: [
+          { en: 'Hi! I am Bella, and I have long hair.', ko: '안녕! 나는 벨라야, 긴 머리를 가졌어.' },
+          { en: 'I go to Baeyoung Kindergarten every day.', ko: '나는 매일 배영유치원에 다녀.' },
+          { en: 'I love to play outside and make friends.', ko: '나는 밖에서 놀고 친구 사귀는 걸 좋아해.' },
+          { en: 'Soon, I will go to big school with Chloe!', ko: '곧 클로이 언니랑 초등학교에 갈 거야!' }
+        ]
+      },
+      cats_hunters: {
+        title: 'Demon Hunters & Cats',
+        sentences: [
+          { en: 'Chloe and Bella are super into Demon Hunters!', ko: '클로이와 벨라는 데몬헌터스에 푹 빠졌어요!' },
+          { en: 'They adore fluffy and cute cats so much.', ko: '폭신하고 귀여운 고양이를 정말 좋아해요.' },
+          { en: 'They cannot raise a cat because of allergies.', ko: '알러지 때문에 집에서 고양이를 키우지는 못해요.' },
+          { en: 'So they draw cute cats and collect stickers instead!', ko: '대신 귀여운 고양이를 그리고 스티커를 모아요!' }
+        ]
+      }
+    };
+
+    let state = {
+      child: 'chloe',
+      tab: 'chat',
+      apiKey: '',
+      speed: 0.95,
+      voiceName: '',
+      storyId: 'chloe_day',
+      customStory: null,
+      sentIdx: 0,
+      shadowCounts: {},
+      chats: {
+        chloe: [{ role: 'assistant', text: PROFILES.chloe.greeting, tip: '미국식 표현: "I am obsessed with it!" (완전 푹 빠졌어!) · 기분 뒤에 because를 붙여 자세히 말해보세요!' }],
+        bella: [{ role: 'assistant', text: PROFILES.bella.greeting, tip: '쉬운 표현: "I am happy!" (기분 좋아!) · "It is sunny!" (날씨 맑아!)' }]
+      }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('stephanie_tablet_v1') || 'null');
+      if (saved && saved.chats) state = { ...state, ...saved };
+    } catch (e) {}
+
+    function save() { try { localStorage.setItem('stephanie_tablet_v1', JSON.stringify(state)); } catch (e) {} }
+    window.liveWeather = '';
+    function getDailyContext() {
+      const now = new Date();
+      const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const dayName = days[now.getDay()];
+      const dateStr = `${now.getMonth() + 1}/${now.getDate()}`;
+      const h = now.getHours();
+      const m = now.getMonth() + 1;
+      const seasonNote = (m === 12) ? 'late December in Korea (freezing winter, sweet winter tangerines/gyul season, winter break, and Christmas is right around the corner — weave in cozy real-life chat like chilly Tuesday school days, eating winter tangerines, or Christmas wish lists!)' : (m <= 2 ? 'winter (Korean winter break season — cold weather, catching a cold, sweet winter tangerines, winter break plans!)' : (m === 7 || m === 8 ? 'summer (summer break season)' : 'school season'));
+      const timeSlot = h < 12 ? 'morning' : (h < 17 ? 'afternoon (probably just back from school/kindergarten)' : (h < 21 ? 'evening' : 'bedtime'));
+      return { dayName, dateStr, h, timeSlot, seasonNote, weather: window.liveWeather };
+    }
+    function buildCasualGreeting(childKey) {
+      const { dayName, h, weather } = getDailyContext();
+      const isCold = weather && /(-\d+|[0-5])°C/.test(weather);
+      const wShort = isCold ? ` Brr, it's freezing out there (${weather})!` : (weather ? ` It's ${weather} outside!` : '');
+      const pool = childKey === 'chloe'
+        ? (h >= 13 && h <= 18
+            ? [
+                `Hey Chloe! Back from school? Tell me one funny thing that happened today!`,
+                `Hey Chloe! Happy ${dayName}!${wShort} Was school easy or totally wild today?`,
+                `Hey Chloe! Quick question — would you rather have extra snack time or extra playtime today?`,
+                `Hi Chloe! What day is it today? Wait... it's not Monday, right?!`,
+                `Hey Chloe! Brr, it's freezing out there! Did you catch a cold this winter?`,
+                `Hi Chloe! It got so cold outside! Are you staying warm today?`,
+                `Hey Chloe! When does your winter break start? Are you super excited?`,
+                `Hi Chloe! Are you on winter break yet? What's one fun plan you have?`,
+                `Hey Chloe! What was the yummiest thing you ate today?`,
+                `Hey Chloe! It's a chilly ${dayName} — did you have a good day at school?`,
+                `Hi Chloe! Sweet winter tangerines are so good right now — have you had any lately?`,
+                `Hey Chloe! Christmas is almost here! What present are you hoping for?`
+              ]
+            : [
+                `Hey Chloe! Happy ${dayName}!${wShort} Cozy day or super energetic day?`,
+                `Hi Chloe! If you could shrink down to LEGO size today, what would you do first?`,
+                `Hey Chloe! What's one silly thing you're excited for today?`,
+                `Hi Chloe! Quick — cats or ice cream? Pick one!`
+              ])
+        : (h >= 13 && h <= 18
+            ? [
+                `Hi Bella! Back from kindergarten? Give me a big high-five! How was today?`,
+                `Hey Bella! Happy ${dayName}!${wShort} Would you rather play outside or eat ice cream?`,
+                `Hi Bella! Quick! Tell me one cute thing you saw today!`,
+                `Hi Bella! Are you happy like a bouncy puppy or sleepy like a cozy kitty?`,
+                `Hi Bella! It's freezing out there! Did you wear a big cozy jacket today?`,
+                `Hey Bella! Did you catch a cold this winter, or are you super strong?`,
+                `Hi Bella! When does your winter break start? Do you have a fun plan?`,
+                `Hey Bella! What was the yummiest thing you ate today?`,
+                `Hi Bella! Sweet winter tangerines are so yummy — did you eat any today?`,
+                `Hey Bella! Christmas is coming soon! What gift do you want?`
+              ]
+            : [
+                `Hi Bella! Happy ${dayName}!${wShort} Are you feeling happy or silly today?`,
+                `Hey Bella! Would you rather find a tiny treasure or eat strawberries?`,
+                `Hi Bella! Quick! Show me your biggest happy smile!`,
+                `Hi Bella! Guess what? Today is ${dayName}! Is that a fun day?`
+              ]);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    async function fetchSeoulWeather() {
+      try {
+        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5219&longitude=126.9245&current=temperature_2m,weather_code&timezone=Asia%2FSeoul');
+        if (!res.ok) return;
+        const data = await res.json();
+        const cur = data && data.current;
+        if (!cur) return;
+        const temp = Math.round(cur.temperature_2m);
+        const code = cur.weather_code;
+        const desc = code === 0 ? 'sunny' : (code <= 3 ? 'partly cloudy' : (code <= 48 ? 'cloudy' : (code <= 67 ? 'rainy' : (code <= 77 ? 'snowy' : 'windy'))));
+        window.liveWeather = `${desc} and ${temp}°C`;
+        // Gently update the initial greeting ONLY if the child hasn't sent a message yet
+        ['chloe', 'bella'].forEach(k => {
+          if (state.chats[k] && state.chats[k].length === 1 && state.chats[k][0].role === 'assistant') {
+            state.chats[k][0].text = buildCasualGreeting(k);
+          }
+        });
+        if (typeof render === 'function') render();
+      } catch (e) { /* offline fallback */ }
+    }
+    function profile() { return PROFILES[state.child]; }
+    function activeStory() { return state.storyId === 'custom' && state.customStory ? state.customStory : (STORIES[state.storyId] || STORIES.chloe_day); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('opacity-0'); el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('opacity-100'); el.classList.add('opacity-0'); }, 2800);
+    }
+
+    function setTutorMode(mode) {
+      const img = document.getElementById('tutorImg');
+      const wave = document.getElementById('waveBox');
+      const txt = document.getElementById('statusText');
+      const micBtn = document.getElementById('bigMicBtn');
+      const micLbl = document.getElementById('bigMicLabel');
+      img.classList.remove('tutor-idle', 'tutor-listening', 'tutor-speaking', 'tutor-happy');
+      wave.classList.add('hidden'); wave.classList.remove('wave-on');
+      micBtn.classList.remove('mic-pulse');
+
+      // True A/B double-buffered crossfade (no freeze, no 10s jump cut!)
+      if (typeof window.transitionStageTo === 'function') {
+        window.transitionStageTo(mode);
+      }
+
+      if (mode === 'listening') {
+        img.classList.add('tutor-listening');
+        txt.textContent = '듣고 있어요...';
+        micBtn.classList.add('mic-pulse');
+        micLbl.textContent = '듣는 중 (탭하여 중지)';
+      } else if (mode === 'speaking') {
+        img.classList.add('tutor-speaking');
+        txt.textContent = '말하는 중...';
+        wave.classList.remove('hidden'); wave.classList.add('wave-on');
+        micLbl.textContent = '말하기';
+      } else if (mode === 'happy') {
+        img.classList.add('tutor-happy');
+        txt.textContent = '최고야! ⭐';
+        micLbl.textContent = '말하기';
+        setTimeout(() => setTutorMode('idle'), 1500);
+      } else {
+        img.classList.add('tutor-idle');
+        txt.textContent = '준비 완료';
+        micLbl.textContent = '말하기';
+      }
+    }
+
+    let voices = [];
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      voices = (window.speechSynthesis.getVoices() || []).filter(v => /^en/i.test(v.lang));
+      const sel = document.getElementById('voiceSelect');
+      sel.innerHTML = '';
+      if (!voices.length) {
+        const o = document.createElement('option'); o.value = ''; o.textContent = '기본 영어 음성'; sel.appendChild(o); return;
+      }
+      voices.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v.name; o.textContent = `${v.name} (${v.lang})`;
+        if (v.name === state.voiceName) o.selected = true;
+        sel.appendChild(o);
+      });
+    }
+
+    let speechUnlocked = false;
+    function unlockSpeech() {
+      if (speechUnlocked || !('speechSynthesis' in window)) return;
+      try {
+        const silent = new SpeechSynthesisUtterance(' ');
+        silent.volume = 0; silent.lang = 'en-US';
+        window.speechSynthesis.speak(silent);
+        speechUnlocked = true;
+      } catch (err) {}
+    }
+    ['pointerdown', 'touchstart', 'click'].forEach(ev => {
+      document.addEventListener(ev, unlockSpeech, { once: true, passive: true });
+    });
+
+    let activeUtterance = null;
+    function speak(text) {
+      if (!('speechSynthesis' in window) || !text) {
+        showToast('이 브라우저에서는 음성 읽기가 차단되어 있어요. Chrome/Safari로 열어주세요!');
+        return;
+      }
+      unlockSpeech();
+      const synth = window.speechSynthesis;
+      try {
+        if (synth.speaking || synth.pending) synth.cancel();
+        if (synth.paused) synth.resume();
+      } catch (e) {}
+      const u = new SpeechSynthesisUtterance(String(text).trim());
+      activeUtterance = u; // prevent GC cutting off speech on iOS/Android
+      u.lang = 'en-US'; u.volume = 1; u.rate = Number(state.speed) || 0.9; u.pitch = 1.06;
+      const list = synth.getVoices() || voices;
+      const pick = list.find(v => v.name === state.voiceName)
+        || list.find(v => /^en[-_]US/i.test(v.lang))
+        || list.find(v => /^en/i.test(v.lang));
+      if (pick) u.voice = pick;
+      u.onstart = () => setTutorMode('speaking');
+      u.onend = () => { activeUtterance = null; setTutorMode('idle'); };
+      u.onerror = (ev) => {
+        activeUtterance = null;
+        setTutorMode('idle');
+        if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') {
+          showToast('소리가 안 나면 🔊 다시 듣기 버튼을 눌러주세요! (태블릿 무음 모드 확인)');
+        }
+      };
+      try {
+        synth.resume();
+        synth.speak(u);
+      } catch (err) {
+        setTutorMode('idle');
+        showToast('음성 재생 실패 — 🔊 다시 듣기 버튼을 한 번 눌러주세요.');
+      }
+    }
+
+    let rec = null; let listening = false;
+    function toggleMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('이 브라우저는 음성 인식을 지원하지 않아요. 입력창을 써주세요!'); return; }
+      if (listening && rec) { try { rec.stop(); } catch (e) {} listening = false; setTutorMode('idle'); return; }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false; rec.maxAlternatives = 1;
+      listening = true; setTutorMode('listening');
+      rec.onresult = (e) => {
+        const t = e.results?.[0]?.[0]?.transcript || '';
+        listening = false; setTutorMode('idle');
+        if (t.trim()) {
+          if (state.tab === 'upload') markShadow();
+          else sendChat(t.trim());
+        }
+      };
+      rec.onerror = () => { listening = false; setTutorMode('idle'); showToast('다시 한 번 말해보세요!'); };
+      rec.onend = () => { if (listening) { listening = false; setTutorMode('idle'); } };
+      try { rec.start(); } catch (e) { listening = false; setTutorMode('idle'); }
+    }
+
+    async function getAiReply(userMsg) {
+      const p = profile();
+      if ((state.apiKey || '').trim()) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+          const nowCtx = getDailyContext();
+          const sys = `You are Stephanie, a warm, casual college-freshman older-sister English friend chatting with ${p.name} (${p.koName}).
+Today: ${nowCtx.dayName} (${nowCtx.dateStr}), ${nowCtx.timeSlot}. Season: ${nowCtx.seasonNote}. Weather in Seoul: ${nowCtx.weather || 'unknown'}.
+About ${p.name} (background only — do NOT list these all at once): ${p.bio}
+Level: ${p.levelGuide}
+Strict conversation rules (make it FUN like a playful older sister!):
+- Start with a lively, genuine reaction first ("Whoa, seriously?!", "No way, that's hilarious!", "High five!", "Ooh, lucky you!", "Wait a second...").
+- Sprinkle in light fun mini-games every couple of turns: silly "Would you rather...", quick A/B guesses, funny imaginations (e.g., "good like sunny-day good or ice-cream good?").
+- Keep it to 1-2 VERY short, natural American English sentences (great for voice).
+- Ask ONLY ONE simple question per turn. NEVER stack multiple questions.
+- Only bring up a hobby, weather, or day of the week naturally one at a time when it fits.
+- Follow the child's lead FIRST: react warmly to what she just said and ask a natural follow-up on THAT exact topic.
+- Only when the current topic naturally wraps up, smoothly shift to a fresh everyday question (inspiration: "${pickRandom(QUESTION_BANK)[0]}" or "${pickRandom(QUESTION_BANK)[0]}").
+- Naturally weave in 1 everyday American expression when it fits (e.g., ${pickRandom(EXPR_BANK)[0]}, ${pickRandom(EXPR_BANK)[0]}, ${pickRandom(EXPR_BANK)[0]}).
+- Put 1 tiny, friendly Korean expression tip in "tip" (or "" if unnecessary).
+Return ONLY JSON: {"reply":"...","tip":"..."}.`;
+          const recent = state.chats[state.child].slice(-8).map(m => `${m.role === 'user' ? p.name : 'Stephanie'}: ${m.text}`).join('\n');
+          const res = await fetch(url, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sys }] },
+              contents: [{ role: 'user', parts: [{ text: `${recent}\n${p.name}: ${userMsg}\nJSON only.` }] }],
+              generationConfig: { temperature: 0.95, topP: 0.95 }
+            })
+          });
+          if (!res.ok) {
+            showToast(`AI 연결 오류 (${res.status}) — ⚙️ API 키를 확인해 주세요`);
+          } else {
+            const data = await res.json();
+            const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const m = raw.match(/\{[\s\S]*\}/);
+            if (m) return JSON.parse(m[0]);
+          }
+        } catch (e) {
+          showToast('AI 연결이 잠깐 끊겼어요 — 기본 모드로 이어갈게요!');
+        }
+      }
+      // Natural human-sounding local fallback (never says robotic "You said, ...")
+      const l = userMsg.toLowerCase();
+      if (l.includes('cat') || l.includes('고양이') || l.includes('allergy')) {
+        return { reply: `Aww, cats are seriously the cutest, ${p.name}! If you could draw a dream cat right now, what color would it be?`, tip: '미국식 표현: "So fluffy and cute!" (폭신하고 귀여워!) · "That is a bummer!" (아쉽다!)' };
+      }
+      if (l.includes('demon') || l.includes('hunter') || l.includes('데몬')) {
+        return { reply: `No way, I love Demon Hunters too! Who's your absolute favorite character right now?`, tip: '미국식 표현: "I am obsessed with it!" (나 완전 푹 빠졌어!)' };
+      }
+      if (l.includes('cold') || l.includes('freez') || l.includes('춥') || l.includes('weather') || l.includes('날씨')) {
+        return { reply: `Brr, right?! It's freezing out there! Did you wear a super cozy jacket today?`, tip: '미국식 표현: "It is freezing out there!" (밖이 엄청 추워!) · "Bundle up!" (따뜻하게 껴입어!)' };
+      }
+      const [exprEn, exprKo] = (typeof EXPR_BANK !== 'undefined' && EXPR_BANK.length) ? pickRandom(EXPR_BANK) : ['Oh nice!', '오, 좋다!'];
+      const [qEn, qKo] = (typeof QUESTION_BANK !== 'undefined' && QUESTION_BANK.length) ? pickRandom(QUESTION_BANK) : ['Tell me one fun thing about today!', '오늘 재미있었던 일 하나 말해줘!'];
+      const openers = ['Oh, seriously?!', 'No way, that sounds fun!', 'Ooh, nice!', 'Haha, I love that!', 'Whoa, really?', 'Lucky you!'];
+      const opener = openers[Math.floor(Math.random() * openers.length)];
+      return {
+        reply: `${opener} ${qEn}`,
+        tip: `🇺🇸 ${exprEn} (${exprKo}) · 질문 뜻: ${qKo}`
+      };
+    }
+
+    async function sendChat(text) {
+      const msg = (text || '').trim(); if (!msg) return;
+      state.chats[state.child].push({ role: 'user', text: msg });
+      document.getElementById('chatInput').value = '';
+      render(); save();
+      const res = await getAiReply(msg);
+      state.chats[state.child].push({ role: 'assistant', text: res.reply, tip: res.tip || '' });
+      render(); save();
+      speak(res.reply);
+    }
+
+    function markShadow() {
+      const st = activeStory();
+      const key = `${state.child}_${state.storyId}_${state.sentIdx}`;
+      const next = Math.min(5, (state.shadowCounts[key] || 0) + 1);
+      state.shadowCounts[key] = next;
+      save(); render();
+      if (next === 5) {
+        setTutorMode('happy');
+        if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 70, origin: { y: 0.65 } });
+        showToast('5번 쉐도잉 성공! 정말 잘했어요!');
+      }
+    }
+
+    function render() {
+      const p = profile();
+      document.getElementById('levelBadge').textContent = p.badge;
+      document.querySelectorAll('.child-btn').forEach(b => {
+        const on = b.dataset.child === state.child;
+        b.className = on
+          ? 'child-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-purple-700 text-white shadow-sm'
+          : 'child-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-purple-700 hover:bg-purple-50';
+      });
+
+      const isChat = state.tab === 'chat';
+      document.getElementById('panelChat').classList.toggle('hidden', !isChat);
+      document.getElementById('panelUpload').classList.toggle('hidden', isChat);
+      document.getElementById('tabChatBtn').className = isChat
+        ? 'py-3 rounded-2xl text-sm sm:text-base font-extrabold transition-all bg-purple-700 text-white shadow flex items-center justify-center gap-2'
+        : 'py-3 rounded-2xl text-sm sm:text-base font-extrabold transition-all text-purple-700 hover:bg-white/80 flex items-center justify-center gap-2';
+      document.getElementById('tabUploadBtn').className = !isChat
+        ? 'py-3 rounded-2xl text-sm sm:text-base font-extrabold transition-all bg-purple-700 text-white shadow flex items-center justify-center gap-2'
+        : 'py-3 rounded-2xl text-sm sm:text-base font-extrabold transition-all text-purple-700 hover:bg-white/80 flex items-center justify-center gap-2';
+
+      // Chat render
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = '';
+      state.chats[state.child].forEach(m => {
+        const isU = m.role === 'user';
+        const w = document.createElement('div');
+        w.className = `flex flex-col ${isU ? 'items-end' : 'items-start'}`;
+        const b = document.createElement('div');
+        b.className = isU
+          ? 'max-w-[85%] bg-purple-700 text-white px-4 py-3 rounded-2xl rounded-br-sm text-sm sm:text-base shadow-sm'
+          : 'max-w-[88%] bg-purple-50 border border-purple-100 text-[#2c203e] px-4 py-3 rounded-2xl rounded-bl-sm text-sm sm:text-base shadow-sm';
+        b.textContent = m.text;
+        w.appendChild(b);
+        if (!isU && m.tip) {
+          const t = document.createElement('div');
+          t.className = 'mt-1.5 max-w-[88%] text-xs bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-1.5';
+          t.textContent = `💡 ${m.tip}`;
+          w.appendChild(t);
+        }
+        box.appendChild(w);
+      });
+      box.scrollTop = box.scrollHeight;
+
+      // Shadowing card render
+      const st = activeStory();
+      if (state.sentIdx >= st.sentences.length) state.sentIdx = 0;
+      const s = st.sentences[state.sentIdx];
+      const cnt = state.shadowCounts[`${state.child}_${state.storyId}_${state.sentIdx}`] || 0;
+      document.getElementById('storyTitleBadge').textContent = st.title;
+      document.getElementById('sentCounter').textContent = `${state.sentIdx + 1} / ${st.sentences.length}`;
+      document.getElementById('sentEn').textContent = s.en;
+      document.getElementById('sentKo').textContent = s.ko || '';
+      const row = document.getElementById('starRow'); row.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        const sp = document.createElement('span');
+        sp.className = `w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold border ${i <= cnt ? 'bg-amber-400 border-amber-500 text-white' : 'bg-white border-purple-200 text-purple-200'}`;
+        sp.textContent = '★';
+        row.appendChild(sp);
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Wire events
+    document.querySelectorAll('.child-btn').forEach(b => b.addEventListener('click', () => {
+      state.child = b.dataset.child;
+      state.speed = profile().speed;
+      state.storyId = profile().defaultStory;
+      state.sentIdx = 0;
+      save(); render();
+    }));
+    document.getElementById('tabChatBtn').addEventListener('click', () => { state.tab = 'chat'; save(); render(); });
+    document.getElementById('tabUploadBtn').addEventListener('click', () => { state.tab = 'upload'; save(); render(); });
+    document.getElementById('bigMicBtn').addEventListener('click', toggleMic);
+    document.getElementById('repeatBtn').addEventListener('click', () => {
+      const last = [...state.chats[state.child]].reverse().find(m => m.role === 'assistant');
+      if (last) speak(last.text);
+    });
+    document.getElementById('sendBtn').addEventListener('click', () => sendChat(document.getElementById('chatInput').value));
+    document.getElementById('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(e.target.value); });
+    document.getElementById('listenSentBtn').addEventListener('click', () => speak(activeStory().sentences[state.sentIdx].en));
+    document.getElementById('doneOnceBtn').addEventListener('click', markShadow);
+    document.getElementById('nextSentBtn').addEventListener('click', () => { state.sentIdx = (state.sentIdx + 1) % activeStory().sentences.length; save(); render(); });
+    document.querySelectorAll('.story-btn').forEach(b => b.addEventListener('click', () => {
+      state.storyId = b.dataset.story; state.sentIdx = 0; save(); render();
+      showToast('이야기를 불러왔어요!');
+    }));
+
+    // Photo Upload & OCR
+    let photoB64 = null, photoMime = 'image/jpeg';
+    document.getElementById('uploadPhotoBtn').addEventListener('click', () => document.getElementById('photoInput').click());
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      photoMime = f.type || 'image/jpeg';
+      const r = new FileReader();
+      r.onload = () => {
+        photoB64 = String(r.result).split(',')[1];
+        const prev = document.getElementById('photoPreview'); prev.src = r.result; prev.classList.remove('hidden');
+        document.getElementById('extractBtn').classList.remove('hidden');
+        document.getElementById('ocrStatus').textContent = (state.apiKey || '').trim() ? '문장 뽑기 버튼을 눌러주세요!' : '설정(⚙️)에 Gemini API 키를 넣으면 사진에서 문장을 뽑아요.';
+      };
+      r.readAsDataURL(f);
+    });
+    document.getElementById('extractBtn').addEventListener('click', async () => {
+      if (!photoB64) return;
+      if (!(state.apiKey || '').trim()) { showToast('설정(⚙️)에 API 키를 입력해 주세요!'); return; }
+      document.getElementById('ocrStatus').textContent = '문장을 추출하는 중...';
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+        const prompt = `Read English sentences from this photo for ${profile().name} (${profile().levelGuide}). Return ONLY JSON: {"title":"Short Title","sentences":[{"en":"...","ko":"..."}]}`;
+        const res = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: photoMime, data: photoB64 } }] }] })
+        });
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+        state.customStory = { title: parsed.title || 'My Book', sentences: parsed.sentences };
+        state.storyId = 'custom'; state.sentIdx = 0; save(); render();
+        document.getElementById('ocrStatus').textContent = `완료! ${parsed.sentences.length}개 문장을 불러왔어요.`;
+      } catch (e) {
+        document.getElementById('ocrStatus').textContent = '추출 실패: API 키나 사진 선명도를 확인해 주세요.';
+      }
+    });
+
+    // Settings
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById('speedSlider').value = String(state.speed);
+      document.getElementById('speedLabel').textContent = `${state.speed}x`;
+      loadVoices();
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => { modal.classList.add('hidden'); modal.classList.remove('flex'); });
+    document.getElementById('speedSlider').addEventListener('input', (e) => { document.getElementById('speedLabel').textContent = `${e.target.value}x`; });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      state.speed = Number(document.getElementById('speedSlider').value);
+      state.voiceName = document.getElementById('voiceSelect').value;
+      save();
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      showToast('저장했어요!');
+    });
+
+    // Google Flow multi-clip local playlist loader
+    window.flowPlaylists = { idle: [], listening: [], speaking: [], happy: [] };
+    ['idle', 'listening', 'speaking', 'happy'].forEach(slot => {
+      const v = document.getElementById(`vid-${slot}`);
+      if (!v) return;
+      v.loop = false;
+      v.addEventListener('ended', () => {
+        const list = window.flowPlaylists[slot];
+        if (!list.length) return;
+        const nextUrl = list[Math.floor(Math.random() * list.length)];
+        v.src = nextUrl;
+        v.play().catch(() => {});
+      });
+    });
+    document.querySelectorAll('.clip-input').forEach(inp => {
+      inp.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        const slot = inp.dataset.slot;
+        if (!files.length || !slot) return;
+        window.flowPlaylists[slot] = files.map(f => URL.createObjectURL(f));
+        const vid = document.getElementById(`vid-${slot}`);
+        vid.src = window.flowPlaylists[slot][0];
+        vid.load();
+        const lbl = document.getElementById(`lbl-vid-${slot}`);
+        if (lbl) lbl.textContent = `${slot} (${files.length}개 연결됨 ✓)`;
+        if (slot === 'idle') setTutorMode('idle');
+        showToast(`스테파니 ${slot} 영상 ${files.length}개가 연결되었어요!`);
+      });
+    });
+
+    const SLOT_LABELS = { idle: '대기', listening: '듣기', speaking: '말하기', happy: '칭찬' };
+    const DEFAULT_CLIP_PATHS = {
+      idle: [1,2,3,4,5].map(i => `videos/idle_${i}.mp4`),
+      listening: [1,2,3,4,5].map(i => `videos/listen_${i}.mp4`),
+      speaking: [1,2,3,4,5,6,7,8].map(i => `videos/speak_${i}.mp4`),
+      happy: [1,2,3,4].map(i => `videos/happy_${i}.mp4`)
+    };
+    const EXACT_CLIP_MAP = {
+      a29ecbb0: 'idle', fff1a07e: 'idle', '54f37b0f': 'idle', a8f19c39: 'idle', fea3ab24: 'idle',
+      b604018e: 'listening', ec096fa8: 'listening', '5e63bbff': 'listening', '8884f23c': 'listening', fa2cc93f: 'listening',
+      '7f34feee': 'speaking', '04c334c8': 'speaking', '5b3b5bf0': 'speaking', '036d9705': 'speaking',
+      '88fdcf84': 'speaking', c49c75c9: 'speaking', '8dfd0f22': 'speaking', '59602134': 'speaking',
+      '1353523c': 'happy', ab613df4: 'happy', bb237051: 'happy', '2e7697d9': 'happy'
+    };
+    function classifyClipSlot(filename) {
+      const lower = (filename || '').toLowerCase();
+      for (const [hash, slot] of Object.entries(EXACT_CLIP_MAP)) {
+        if (lower.includes(hash)) return slot;
+      }
+      if (/(heart|clap|bounce|joy|appreciation|thumb|laugh|wink|excited|proud)/.test(lower)) return 'happy';
+      if (/(listen|nod|agreement|curio|kind_expres)/.test(lower)) return 'listening';
+      if (/(speak|talk|wav|gesture)/.test(lower)) return 'speaking';
+      return 'idle';
+    }
+
+    // IndexedDB persistence so tablet users only select clips once ever
+    const CLIP_DB_NAME = 'stephanie_clips_v1';
+    function openClipDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('no indexedDB'));
+        const req = indexedDB.open(CLIP_DB_NAME, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore('clips', { keyPath: 'id' });
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function saveClipsToDB(groupedFiles) {
+      try {
+        const db = await openClipDB();
+        const tx = db.transaction('clips', 'readwrite');
+        const store = tx.objectStore('clips');
+        store.clear();
+        let idx = 0;
+        for (const [slot, files] of Object.entries(groupedFiles)) {
+          for (const file of files) {
+            store.put({ id: idx++, slot, name: file.name, blob: file });
+          }
+        }
+      } catch (err) { /* ignore storage errors */ }
+    }
+    async function loadClipsFromDB() {
+      try {
+        const db = await openClipDB();
+        return await new Promise((resolve) => {
+          const tx = db.transaction('clips', 'readonly');
+          const req = tx.objectStore('clips').getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+      } catch (err) { return []; }
+    }
+
+    function applyPlaylists(groupedUrls, labelSuffix = '연결됨 ✓') {
+      let total = 0;
+      ['idle', 'listening', 'speaking', 'happy'].forEach(slot => {
+        const urls = groupedUrls[slot] || [];
+        if (!urls.length) return;
+        total += urls.length;
+        window.flowPlaylists[slot] = urls;
+        const vid = document.getElementById(`vid-${slot}`);
+        if (vid) { vid.src = urls[0]; vid.load(); }
+        const lbl = document.getElementById(`lbl-vid-${slot}`);
+        if (lbl) lbl.textContent = `${SLOT_LABELS[slot]} (${urls.length}개 ${labelSuffix})`;
+      });
+      if (total > 0) {
+        setTutorMode('idle');
+        // Auto-match cover image (간판) to the first frame of the user's actual idle video
+        const idleVid = document.getElementById('vid-idle');
+        const captureCover = () => {
+          try {
+            if (!idleVid || !idleVid.videoWidth) return;
+            const c = document.createElement('canvas');
+            c.width = idleVid.videoWidth; c.height = idleVid.videoHeight;
+            c.getContext('2d').drawImage(idleVid, 0, 0, c.width, c.height);
+            const dataUrl = c.toDataURL('image/jpeg', 0.88);
+            const img = document.getElementById('tutorImg');
+            if (img && !localStorage.getItem('stephanie_custom_cover')) img.src = dataUrl;
+          } catch (e) { /* cross-origin/file canvas guard */ }
+        };
+        if (idleVid) {
+          if (idleVid.readyState >= 2) captureCover();
+          else idleVid.addEventListener('loadeddata', captureCover, { once: true });
+        }
+      }
+      return total;
+    }
+
+    function probeVideoUrl(url) {
+      return new Promise((resolve) => {
+        const test = document.createElement('video');
+        test.preload = 'metadata';
+        test.muted = true;
+        const done = (ok) => { test.src = ''; resolve(ok); };
+        const timer = setTimeout(() => done(false), 1800);
+        test.onloadedmetadata = () => { clearTimeout(timer); done(true); };
+        test.onerror = () => { clearTimeout(timer); done(false); };
+        test.src = url;
+      });
+    }
+
+    async function autoLoadClips() {
+      // 1) Try saved IndexedDB clips first (persists after 1-time tablet upload)
+      const saved = await loadClipsFromDB();
+      if (saved.length > 0) {
+        const grouped = { idle: [], listening: [], speaking: [], happy: [] };
+        saved.forEach(item => {
+          if (grouped[item.slot] && item.blob) grouped[item.slot].push(URL.createObjectURL(item.blob));
+        });
+        const count = applyPlaylists(grouped, '저장됨 ✓');
+        if (count > 0) return;
+      }
+      // 2) Otherwise auto-load from relative videos/ folder next to this HTML file
+      const grouped = { idle: [], listening: [], speaking: [], happy: [] };
+      const checks = [];
+      for (const [slot, paths] of Object.entries(DEFAULT_CLIP_PATHS)) {
+        for (const p of paths) {
+          checks.push(probeVideoUrl(p).then(ok => { if (ok) grouped[slot].push(p); }));
+        }
+      }
+      await Promise.all(checks);
+      applyPlaylists(grouped, '자동 로드 ✓');
+    }
+
+    const bulkClipInput = document.getElementById('bulkClipInput');
+    if (bulkClipInput) {
+      bulkClipInput.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const groupedFiles = { idle: [], listening: [], speaking: [], happy: [] };
+        const groupedUrls = { idle: [], listening: [], speaking: [], happy: [] };
+        files.forEach(f => {
+          const slot = classifyClipSlot(f.name);
+          groupedFiles[slot].push(f);
+          groupedUrls[slot].push(URL.createObjectURL(f));
+        });
+        applyPlaylists(groupedUrls, '저장됨 ✓');
+        await saveClipsToDB(groupedFiles);
+        showToast(`총 ${files.length}개 자동 분류 & 브라우저 영구 저장 완료! (다음부터 안 골라도 돼요)`);
+      });
+    }
+
+    try {
+      const savedCover = localStorage.getItem('stephanie_custom_cover');
+      if (savedCover) { const img = document.getElementById('tutorImg'); if (img) img.src = savedCover; }
+    } catch (e) {}
+    const coverImgInput = document.getElementById('coverImgInput');
+    if (coverImgInput) {
+      coverImgInput.addEventListener('change', (e) => {
+        const file = (e.target.files || [])[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const img = document.getElementById('tutorImg');
+          if (img) img.src = dataUrl;
+          try { localStorage.setItem('stephanie_custom_cover', dataUrl); } catch (err) {}
+          showToast('간판(대표) 사진이 교체되고 저장되었어요!');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    autoLoadClips();
+    if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+
+    const QUESTION_BANK = [["How was school today?", "오늘 학교 어땠어?"], ["Back from school? Did anything funny happen today?", "학교 갔다 왔어? 오늘 재미있는 일 있었어?"], ["What was your favorite class today?", "오늘 가장 좋았던 수업이 뭐야?"], ["Who did you sit next to today?", "오늘 누구 옆에 앉았어?"], ["What did you do during recess?", "쉬는 시간에 뭐 했어?"], ["Did your teacher say anything funny today?", "오늘 선생님이 웃긴 말씀하셨어?"], ["What did you learn today that felt cool?", "오늘 배운 것 중에 멋졌던 게 있어?"], ["Did you raise your hand in class today?", "오늘 수업 시간에 손 들었어?"], ["Was today an easy day or a busy day at school?", "오늘 학교가 쉬웠어, 바빴어?"], ["Did you walk home or ride in a car?", "집에 걸어왔어, 차 타고 왔어?"], ["What did you draw or make at school today?", "오늘 학교에서 뭐 그리거나 만들었어?"], ["Did you get any stickers or stamps today?", "오늘 스티커나 도장 받았어?"], ["What song did you sing at school?", "학교에서 무슨 노래 불렀어?"], ["Did you read a fun book at school?", "학교에서 재미있는 책 읽었어?"], ["Was your backpack heavy today?", "오늘 책가방 무거웠어?"], ["What color shirt did your friend wear today?", "오늘 친구가 무슨 색 옷 입었어?"], ["Did you play on the playground today?", "오늘 운동장에서 놀았어?"], ["What is the best thing about your classroom?", "너희 교실에서 제일 좋은 게 뭐야?"], ["Do you like sitting in the front or the back?", "앞자리에 앉는 게 좋아, 뒷자리가 좋아?"], ["Did you help anyone at school today?", "오늘 학교에서 누구 도와줬어?"], ["Did anyone help you today?", "오늘 누가 너 도와줬어?"], ["What homework do you have today?", "오늘 숙제 있어?"], ["Is tomorrow going to be a fun school day?", "내일 학교 재미있을 것 같아?"], ["What do you want to tell your teacher tomorrow?", "내일 선생님한테 뭐 말하고 싶어?"], ["If you were the teacher for a day, what would you do?", "하루만 선생님이면 뭐 해보고 싶어?"], ["Brr, it's freezing out there! Are you okay?", "으, 밖이 엄청 춥다! 괜찮아?"], ["Did you catch a cold this winter?", "이번 겨울에 감기 안 걸렸어?"], ["Did you wear a big cozy jacket today?", "오늘 두꺼운 점퍼 입었어?"], ["Is it sunny or cloudy outside right now?", "지금 밖이 맑아, 흐려?"], ["Do you like cold weather or warm weather better?", "추운 날씨가 좋아, 따뜻한 날씨가 좋아?"], ["What did you wear to stay warm today?", "오늘 따뜻하게 하려고 뭐 입었어?"], ["Do you like wearing scarves and gloves?", "목도리랑 장갑 끼는 거 좋아해?"], ["What is your favorite season of the year?", "일 년 중에 무슨 계절을 제일 좋아해?"], ["Do you want it to snow tomorrow?", "내일 눈 왔으면 좋겠어?"], ["If it snows, what will you build first?", "눈 오면 뭐부터 만들고 싶어?"], ["Do you like jumping in puddles on rainy days?", "비 오는 날 물웅덩이 첨벙거리는 거 좋아해?"], ["What color is your favorite umbrella?", "네가 제일 좋아하는 우산 색깔은 뭐야?"], ["Does the wind feel strong today?", "오늘 바람 많이 불어?"], ["Do you like hot chocolate on cold days?", "추운 날 핫초코 마시는 거 좋아해?"], ["Is your nose cold when you go outside?", "밖에 나가면 코가 시려?"], ["Do you like spring flowers or autumn leaves?", "봄 꽃이 좋아, 가을 단풍이 좋아?"], ["What do you like to do on a rainy weekend?", "비 오는 주말에는 뭐 하는 거 좋아해?"], ["Do you like sunny mornings?", "햇살 좋은 아침 좋아해?"], ["What kind of cloud did you see today?", "오늘 어떤 모양 구름 봤어?"], ["Is today a good day to stay cozy inside?", "오늘 집에서 따뜻하게 있기 좋은 날이야?"], ["Are your hands warm right now?", "지금 손 따뜻해?"], ["Do you like looking at stars at night?", "밤에 별 보는 거 좋아해?"], ["What makes you feel super cozy in winter?", "겨울에 뭐 할 때 제일 포근해?"], ["Would you rather play in the snow or at the beach?", "눈밭에서 노는 게 좋아, 바다에서 노는 게 좋아?"], ["Did you see a rainbow recently?", "요즘 무지개 본 적 있어?"], ["When does your winter break start?", "방학 언제부터 시작해?"], ["Are you on winter break yet? What's your plan?", "방학 중이겠네? 방학 때 계획이 뭐야?"], ["What are you most excited to do this weekend?", "이번 주말에 제일 기대되는 게 뭐야?"], ["Do you like staying home or going out on weekends?", "주말에 집에 있는 게 좋아, 나가는 게 좋아?"], ["What day is it today?", "오늘은 무슨 요일이야?"], ["Wait — is it almost the weekend?", "잠깐, 벌써 주말 다 돼가?"], ["Did you sleep in this morning?", "오늘 아침에 늦잠 잤어?"], ["Where do you want to go during break?", "방학 때 어디 놀러 가고 싶어?"], ["Do you want to visit a park or a museum?", "공원 가고 싶어, 박물관 가고 싶어?"], ["What is the best thing about winter break?", "겨울방학에서 제일 좋은 게 뭐야?"], ["Do you want to watch a movie this weekend?", "이번 주말에 영화 보고 싶어?"], ["Are you going to visit Grandma or Grandpa soon?", "곧 할머니나 할아버지 댁에 가?"], ["What's one thing you want to practice during break?", "방학 때 연습해 보고 싶은 게 있어?"], ["Do you like Fridays or Saturdays better?", "금요일이 좋아, 토요일이 좋아?"], ["How do you feel on Monday mornings?", "월요일 아침에는 기분이 어때?"], ["What is your dream weekend day?", "꿈의 주말 하루는 어떤 하루야?"], ["Do you want to have a picnic when it's warm?", "따뜻해지면 소풍 가고 싶어?"], ["Have you ever stayed at a hotel?", "호텔에서 자본 적 있어?"], ["Do you like long car rides?", "차 오래 타는 거 좋아해?"], ["What snack do you always bring on trips?", "여행 갈 때 꼭 챙기는 간식이 뭐야?"], ["If you could fly anywhere tomorrow, where would you go?", "내일 어디든 날아갈 수 있으면 어디 가고 싶어?"], ["Do you miss school when it's break time?", "방학이면 학교가 조금 그리워?"], ["What fun game do you want to play tonight?", "오늘 밤에 무슨 재미있는 놀이 하고 싶어?"], ["Are you staying up a little later on Friday?", "금요일에는 평소보다 조금 늦게 자?"], ["What's one new thing you want to try this year?", "올해 새로 해보고 싶은 게 있어?"], ["What was the yummiest thing you ate today?", "오늘 먹은 것 중에 뭐가 제일 맛있었어?"], ["What did you have for lunch today?", "오늘 점심에 뭐 먹었어?"], ["What's for dinner tonight?", "오늘 저녁 메뉴가 뭐야?"], ["What is your favorite snack in the whole world?", "세상에서 제일 좋아하는 간식이 뭐야?"], ["Do you like sweet snacks or salty snacks?", "달달한 간식이 좋아, 짭짤한 간식이 좋아?"], ["What is your favorite ice cream flavor?", "무슨 맛 아이스크림 제일 좋아해?"], ["Do you like strawberries or grapes better?", "딸기가 좋아, 포도가 좋아?"], ["What fruit makes you smile?", "먹으면 기분 좋아지는 과일이 뭐야?"], ["Do you like pizza with cheese or pepperoni?", "치즈 피자가 좋아, 페퍼로니 피자가 좋아?"], ["What is your favorite breakfast food?", "아침밥으로 뭐 먹는 걸 제일 좋아해?"], ["Do you like warm soup on cold days?", "추운 날 따뜻한 국 먹는 거 좋아해?"], ["Are you a fast eater or a slow eater?", "밥 빨리 먹는 편이야, 천천히 먹는 편이야?"], ["What drink do you like best?", "무슨 음료를 제일 좋아해?"], ["Do you like chocolate milk or strawberry milk?", "초코우유가 좋아, 딸기우유가 좋아?"], ["What vegetable do you actually like?", "야채 중에 진짜 좋아하는 거 있어?"], ["Is there a food you don't like at all?", "진짜 안 좋아하는 음식 있어?"], ["Do you like helping cook in the kitchen?", "부엌에서 요리 도와주는 거 좋아해?"], ["If you opened a bakery, what would you sell?", "빵집 열면 뭐 팔고 싶어?"], ["Do you like pancakes or waffles?", "팬케이크가 좋아, 와플이 좋아?"], ["What kind of cake do you want on your birthday?", "생일에 어떤 케이크 먹고 싶어?"], ["Do you like crunchy snacks or soft snacks?", "바삭한 과자가 좋아, 말랑한 과자가 좋아?"], ["Have you ever made a funny sandwich?", "웃긴 모양 샌드위치 만들어 본 적 있어?"], ["Do you like noodles or rice better?", "면이 좋아, 밥이 좋아?"], ["What snack sounds yummy right now?", "지금 당장 먹고 싶은 간식이 뭐야?"], ["Do you like eating together with your family?", "가족이랑 같이 밥 먹는 거 좋아해?"], ["How are you feeling right now?", "지금 기분이 어때?"], ["Are you feeling super happy or a little tired?", "엄청 신나, 아니면 조금 피곤해?"], ["What made you smile today?", "오늘 뭐 때문에 웃었어?"], ["Was anything hard or frustrating today?", "오늘 어렵거나 속상한 일 있었어?"], ["When you feel tired, what helps you feel better?", "피곤할 때 뭐 하면 기분이 좋아져?"], ["What makes you feel really proud of yourself?", "언제 스스로가 진짜 자랑스러워?"], ["Are you feeling cozy today?", "오늘 기분이 포근해?"], ["What cheers you up when you're sad?", "슬플 때 뭐 하면 기분이 풀려?"], ["Is there anything you're excited about?", "지금 기대되는 일 있어?"], ["What makes you laugh the loudest?", "뭐 할 때 제일 크게 웃어?"], ["Do you feel brave when you try something new?", "새로운 거 해볼 때 용기가 나?"], ["What color matches your mood today?", "오늘 기분은 무슨 색깔이야?"], ["Are you feeling full of energy right now?", "지금 에너지 넘쳐?"], ["When do you feel super calm and peaceful?", "언제 마음이 제일 차분하고 편해?"], ["What surprised you today?", "오늘 깜짝 놀란 일 있었어?"], ["Do you like big hugs when you feel sleepy?", "졸릴 때 꽉 안아주는 거 좋아해?"], ["If your mood were weather, what would it be?", "오늘 기분을 날씨로 표현하면 어때?"], ["What is the nicest thing someone said to you today?", "오늘 누가 해준 제일 기분 좋은 말이 뭐야?"], ["Are you ever nervous before a show or game?", "장기자랑이나 게임 전에 떨릴 때 있어?"], ["What makes you feel loved?", "언제 사랑받는다고 느껴?"], ["Did you feel silly today?", "오늘 장난치고 싶거나 웃긴 기분이었어?"], ["What is one happy memory from this week?", "이번 주에 제일 행복했던 기억이 뭐야?"], ["Do you like telling people how you feel?", "기분을 다른 사람한테 말하는 거 좋아해?"], ["How do you calm down when you feel mad?", "화날 때 어떻게 마음을 가라앉혀?"], ["Give your day a score from 1 to 10!", "오늘 하루에 10점 만점에 몇 점 줄래?"], ["Who did you play with today?", "오늘 누구랑 놀았어?"], ["Who is your best friend?", "제일 친한 친구가 누구야?"], ["What do you and your sister like to do together?", "동생/언니랑 같이 뭐 하고 노는 거 좋아해?"], ["Did you share something with a friend today?", "오늘 친구랑 뭐 나눠 먹거나 나눠 썼어?"], ["What makes someone a really good friend?", "어떤 친구가 진짜 좋은 친구야?"], ["Who is the funniest person in your family?", "가족 중에 누가 제일 웃겨?"], ["What game did you play with your friends?", "친구들이랑 무슨 게임 했어?"], ["Did you make a new friend recently?", "요즘 새로 사귄 친구 있어?"], ["What do you like doing with Mom?", "엄마랑 뭐 하는 거 제일 좋아해?"], ["What do you like doing with Dad?", "아빠랑 뭐 하는 거 제일 좋아해?"], ["Do you like playing alone or with friends?", "혼자 노는 게 좋아, 친구랑 노는 게 좋아?"], ["What is your favorite family tradition?", "가족이랑 꼭 하는 좋아하는 활동이 있어?"], ["Who gives the best high-fives?", "누가 하이파이브를 제일 잘 쳐?"], ["Did you say thank you to someone today?", "오늘 누구한테 고맙다고 말했어?"], ["What is a nice thing you did for your sister?", "동생/언니한테 해준 착한 일이 뭐야?"], ["How do you greet your friends in the morning?", "아침에 친구 만나면 어떻게 인사해?"], ["Who tells the best bedtime stories?", "누가 잠자리 이야기를 제일 재미있게 해줘?"], ["What does your family like to laugh about?", "너희 가족은 뭐 때문에 같이 웃어?"], ["Do you like giving gifts or getting gifts?", "선물 주는 게 좋아, 받는 게 좋아?"], ["If you planned a party for friends, what would you do?", "친구들 파티 열면 뭐 하고 싶어?"], ["Who do you want to call or video chat with?", "누구한테 전화나 영상통화하고 싶어?"], ["What makes your home feel special?", "우리 집이 특별한 이유가 뭐야?"], ["Do you like taking silly family photos?", "가족이랑 웃긴 사진 찍는 거 좋아해?"], ["What's a secret handshake you'd like to make?", "어떤 비밀 악수 만들어보고 싶어?"], ["Tell me one nice thing about your best friend!", "제일 친한 친구의 장점 하나만 말해줘!"], ["Did you play the piano today?", "오늘 피아노 쳤어?"], ["What song are you practicing on the piano?", "요즘 피아노로 무슨 곡 연습해?"], ["Did you build anything cool with LEGO lately?", "요즘 레고로 멋진 거 만든 거 있어?"], ["What do you like to draw the most?", "그림 그릴 때 뭐 그리는 걸 제일 좋아해?"], ["What's your favorite color to color with?", "색칠할 때 무슨 색을 제일 좋아해?"], ["Can you do a hula hoop trick?", "훌라우프 멋지게 돌리는 기술 있어?"], ["Do you like roller skating fast or slow?", "인라인 스케이트 빠르게 타는 게 좋아, 천천히가 좋아?"], ["Do you collect anything small and cute?", "조그맣고 귀여운 거 모으는 취미 있어?"], ["What is your favorite toy at home?", "집에서 제일 좋아하는 장난감이 뭐야?"], ["Do you like doing puzzles?", "퍼즐 맞추는 거 좋아해?"], ["Do you like cutting and gluing crafts?", "가위질하고 풀칠해서 만드는 거 좋아해?"], ["What do you like making out of clay or slime?", "클레이나 슬라임으로 뭐 만드는 거 좋아해?"], ["Do you prefer indoor play or outdoor play?", "실내 놀이가 좋아, 바깥 놀이가 좋아?"], ["What's the best song to dance to?", "춤추기에 제일 신나는 노래가 뭐야?"], ["Do you like hide-and-seek or tag?", "숨바꼭질이 좋아, 술래잡기가 좋아?"], ["What board game do you like to play?", "무슨 보드게임 좋아해?"], ["If you built a giant LEGO house, what would be inside?", "엄청 큰 레고 집 지으면 안에 뭐 넣을 거야?"], ["Do you like making up your own songs?", "너만의 노래 지어 부르는 거 좋아해?"], ["What sticker do you love the most?", "제일 좋아하는 스티커가 뭐야?"], ["Do you like jump rope or hula hooping?", "줄넘기가 좋아, 훌라우프가 좋아?"], ["What is something you're getting really good at?", "요즘 점점 잘하게 된 게 뭐야?"], ["Do you like decorating your room?", "네 방 꾸미는 거 좋아해?"], ["What craft do you want to try next?", "다음에 무슨 만들기 해보고 싶어?"], ["Do you like listening to music while playing?", "놀 때 음악 듣는 거 좋아해?"], ["If you could invent a new toy, what would it do?", "새 장난감 발명한다면 어떤 기능 넣을래?"], ["Would you rather have extra snack time or extra playtime?", "간식 시간이 더 길면 좋아, 놀이 시간이 더 길면 좋아?"], ["Would you rather be able to fly or be invisible?", "하늘을 날고 싶어, 투명인간이 되고 싶어?"], ["Would you rather have a pet dragon or a pet unicorn?", "애완 용이 좋아, 애완 유니콘이 좋아?"], ["Would you rather eat pizza every day or ice cream every day?", "매일 피자 먹기 vs 매일 아이스크림 먹기!"], ["Would you rather live in a treehouse or a castle?", "나무 위 집 vs 성에서 살기!"], ["Would you rather shrink to LEGO size or grow giant?", "레고만 해지기 vs 거인 되기!"], ["Would you rather talk to animals or speak every language?", "동물이랑 말하기 vs 모든 나라 말 하기!"], ["Would you rather swim like a mermaid or jump like a frog?", "인어처럼 수영하기 vs 개구리처럼 높이 뛰기!"], ["Would you rather have rainbow hair or glowing shoes?", "무지개 머리 vs 반짝이는 신발!"], ["Would you rather go to space or under the ocean?", "우주 여행 vs 깊은 바다 여행!"], ["Would you rather ride a giant cat or a giant bunny?", "거대한 고양이 타기 vs 거대한 토끼 타기!"], ["Would you rather always wear pajamas or fancy dresses?", "맨날 잠옷 입기 vs 맨날 예쁜 드레스 입기!"], ["Would you rather have candy rain or bubble snow?", "사탕 비 내리기 vs 비눗방울 눈 내리기!"], ["Would you rather sleep in a cloud bed or a marshmallow bed?", "구름 침대 vs 마시멜로 침대!"], ["Would you rather play with bubbles or balloons?", "비눗방울 놀이 vs 풍선 놀이!"], ["Would you rather read a magic book or watch a magic show?", "마법 책 읽기 vs 마술 쇼 보기!"], ["Would you rather have super speed or super jumping?", "초스피드 vs 슈퍼 점프!"], ["Would you rather paint with glitter or draw with markers?", "반짝이 물감 칠하기 vs 마커로 그리기!"], ["Would you rather meet a friendly robot or a friendly alien?", "착한 로봇 만나기 vs 착한 외계인 만나기!"], ["Would you rather stay cozy inside or jump in leaves outside?", "집에서 포근하게 쉬기 vs 밖에서 낙엽 밟기!"], ["Would you rather have blue strawberries or pink bananas?", "파란 딸기 vs 분홍 바나나!"], ["Would you rather laugh all day or sing all day?", "하루 종일 웃기 vs 하루 종일 노래하기!"], ["Would you rather be a chef or an artist?", "요리사 되기 vs 화가 되기!"], ["Would you rather have a slide from your bed or a swing inside?", "침대에서 미끄럼틀 vs 방 안 그네!"], ["Would you rather time travel to the past or future?", "과거로 가기 vs 미래로 가기!"], ["What is the cutest animal in the world?", "세상에서 제일 귀여운 동물이 뭐야?"], ["Do you like fluffy cats or playful puppies?", "복슬복슬한 고양이가 좋아, 장난꾸러기 강아지가 좋아?"], ["Have you ever been to a zoo?", "동물원 가본 적 있어?"], ["What sound does your favorite animal make?", "좋아하는 동물은 어떤 소리 내?"], ["If you could be any animal for a day, which one?", "하루만 동물이 된다면 뭐가 되고 싶어?"], ["Do you like tiny ladybugs or butterflies?", "무당벌레가 좋아, 나비가 좋아?"], ["What color butterfly would you love to see?", "무슨 색 나비를 보고 싶어?"], ["Do you like penguins or polar bears?", "펭귄이 좋아, 북극곰이 좋아?"], ["What is your favorite flower?", "무슨 꽃을 제일 좋아해?"], ["Do you like big fluffy clouds?", "크고 몽실몽실한 구름 좋아해?"], ["Have you ever seen a squirrel in a park?", "공원에서 다람쥐 본 적 있어?"], ["Do you like dolphins or sea turtles?", "돌고래가 좋아, 바다거북이 좋아?"], ["What animal do you think sleeps the most?", "어떤 동물이 잠을 제일 많이 잘 것 같아?"], ["Do you like collecting pretty leaves or rocks?", "예쁜 나뭇잎이나 돌 모으는 거 좋아해?"], ["What animal would be the funniest roommate?", "어떤 동물과 같이 살면 제일 웃길까?"], ["Do you like rabbits with long ears?", "귀 긴 토끼 좋아해?"], ["Have you ever fed ducks or fish?", "오리나 물고기 밥 줘본 적 있어?"], ["Do you like tall trees or tiny flowers?", "키 큰 나무가 좋아, 작은 꽃이 좋아?"], ["What animal runs the fastest do you think?", "제일 빨리 달리는 동물이 뭐라고 생각해?"], ["Do you like hamsters or guinea pigs?", "햄스터가 좋아, 기니피그가 좋아?"], ["If cats could talk, what would they say?", "고양이가 말할 줄 알면 뭐라고 할까?"], ["Do you like hearing birds sing in the morning?", "아침에 새 소리 듣는 거 좋아해?"], ["What ocean animal looks the coolest?", "바다 동물 중에 제일 멋진 게 뭐야?"], ["Do you like smelling fresh grass or flowers?", "풀 냄새가 좋아, 꽃 냄새가 좋아?"], ["What animal would you put on your T-shirt?", "티셔츠에 어떤 동물 그려 넣고 싶어?"], ["If you had a superpower today, what would it be?", "오늘 초능력이 생긴다면 뭐 갖고 싶어?"], ["If you found a magic door in your room, what's behind it?", "방에 마법의 문이 있다면 뒤에 뭐가 있을까?"], ["If your toys came alive at night, what would they do?", "밤에 장난감이 살아난다면 뭐 할까?"], ["What name would you give a pet cloud?", "구름을 키운다면 이름을 뭐로 지을까?"], ["If you could invent a new candy, what flavor?", "새 사탕 발명한다면 무슨 맛으로 만들래?"], ["If you lived on the moon, what would you do?", "달에 산다면 뭐 하고 놀래?"], ["If you had a magic wand, what's your first wish?", "마법 지팡이가 생기면 첫 소원이 뭐야?"], ["What would your superhero name be?", "너의 슈퍼히어로 이름은 뭐야?"], ["What color would your superhero cape be?", "슈퍼히어로 망토는 무슨 색이야?"], ["If you could ride a cloud, where would you go?", "구름 타고 어디로 날아가고 싶어?"], ["If you found a treasure chest, what's inside?", "보물상자를 찾았다면 안에 뭐가 있을까?"], ["If animals went to school, who would be the best student?", "동물들이 학교에 다닌다면 누가 공부 제일 잘할까?"], ["If you could make one silly rule at home, what is it?", "집에 웃긴 규칙 하나 만들 수 있다면?"], ["If you met a tiny fairy, what would you ask her?", "작은 요정을 만나면 뭐라고 물어볼래?"], ["What would a chocolate house look like?", "초콜릿 집은 어떻게 생겼을까?"], ["If you could paint the sky a new color, which one?", "하늘을 다른 색으로 칠한다면 무슨 색?"], ["If you had wings, would you fly to school?", "날개가 생기면 학교에 날아갈 거야?"], ["What funny hat would you wear to a magic party?", "마법 파티에 어떤 웃긴 모자 쓰고 갈래?"], ["If you could talk to your shoes, what would they say?", "신발이 말을 한다면 뭐라고 할까?"], ["What kind of dragon would you draw?", "용을 그린다면 어떤 모습일 것 같아?"], ["If you had a robot helper, what chore would it do?", "로봇 도우미가 있다면 무슨 일을 시킬래?"], ["What smells like magic to you?", "마법 같은 냄새는 어떤 냄새일까?"], ["If you made your own planet, what would be on it?", "너만의 행성을 만든다면 뭐가 있을까?"], ["What would you put inside a time capsule?", "타임캡슐 안에 뭐 넣고 싶어?"], ["If you could freeze one happy moment, which one?", "행복한 순간 하나를 멈출 수 있다면 언제야?"], ["Are you getting sleepy yet?", "슬슬 졸려?"], ["What pajamas are you wearing tonight?", "오늘 밤에 무슨 잠옷 입어?"], ["What was the very best part of your day?", "오늘 하루 중에 제일 좋았던 순간이 언제야?"], ["Did you brush your teeth yet?", "양치 벌써 했어?"], ["Do you like nightlights or a dark room?", "무드등 켜고 자는 게 좋아, 깜깜한 게 좋아?"], ["What stuffed animal sleeps with you?", "어떤 인형이랑 같이 자?"], ["What do you want to dream about tonight?", "오늘 밤에 무슨 꿈 꾸고 싶어?"], ["Did you have a funny dream last night?", "어젯밤에 웃긴 꿈 꿨어?"], ["Do you like reading a story before bed?", "자기 전에 책 읽는 거 좋아해?"], ["What book should we read tonight?", "오늘 밤에 무슨 책 읽을까?"], ["Are you an early bird or a sleepyhead?", "일찍 일어나는 편이야, 잠꾸러기야?"], ["What is the first thing you do in the morning?", "아침에 일어나면 제일 먼저 뭐 해?"], ["Do you like stretching when you wake up?", "일어날 때 기지개 쭉 켜는 거 좋아해?"], ["What makes your bed feel extra comfy?", "침대가 더 포근하게 느껴지는 이유가 뭐야?"], ["Do you remember what made you laugh tonight?", "오늘 저녁에 뭐 때문에 웃었는지 기억나?"], ["What are you grateful for today?", "오늘 고마웠던 일이 뭐야?"], ["Is tomorrow going to be even better than today?", "내일이 오늘보다 더 신날 것 같아?"], ["What's one thing you want to do after waking up?", "내일 일어나면 뭐 하고 싶어?"], ["Do you like quiet music at bedtime?", "잘 때 조용한 음악 틀어놓는 거 좋아해?"], ["How many pillows do you like to sleep with?", "베개 몇 개 놓고 자는 게 좋아?"], ["Who says goodnight to you first?", "밤에 누가 제일 먼저 잘 자라고 해줘?"], ["What cozy blanket is your favorite?", "어떤 포근한 이불을 제일 좋아해?"], ["Do you like yawning big before sleep?", "자기 전에 크게 하품하는 거 시원해?"], ["Ready to give yourself a big clap for today?", "오늘 잘 보낸 나한테 큰 박수 한 번 쳐줄까?"], ["Sweet dreams! What's your favorite bedtime hug?", "잘 자! 어떤 굿나잇 포옹이 제일 좋아?"], ["Did you watch Demon Hunters today?", "오늘 데몬헌터스 봤어?"], ["Who is your favorite character right now?", "요즘 제일 좋아하는 캐릭터가 누구야?"], ["What is your favorite color today?", "오늘 제일 좋아하는 색깔은 뭐야?"], ["What movie could you watch ten times?", "열 번 봐도 재미있는 영화가 뭐야?"], ["What song is stuck in your head today?", "오늘 머릿속에서 계속 맴도는 노래가 있어?"], ["Do you like funny cartoons or adventure stories?", "웃긴 만화가 좋아, 모험 이야기가 좋아?"], ["If you were inside your favorite show, who would you be?", "좋아하는 만화 속에 들어간다면 누가 되고 싶어?"], ["What is your favorite number?", "제일 좋아하는 숫자가 뭐야?"], ["Do you like shiny sparkles or pastel colors?", "반짝이는 게 좋아, 파스텔 색깔이 좋아?"], ["What is your favorite smell?", "제일 좋아하는 냄새가 뭐야?"], ["What is your favorite shape?", "제일 좋아하는 모양이 뭐야?"], ["Do you like stickers with animals or stars?", "동물 스티커가 좋아, 별 스티커가 좋아?"], ["What cute word do you like saying in English?", "영어로 말할 때 귀여운 단어가 뭐야?"], ["What kind of shoes are your favorite?", "어떤 신발을 제일 좋아해?"], ["Do you like bows, ribbons, or hats?", "리본이 좋아, 모자가 좋아?"], ["What makes a room look super pretty?", "방이 예뻐 보이려면 뭐가 있으면 좋아?"], ["Do you like singing along to movies?", "영화 볼 때 노래 따라 부르는 거 좋아해?"], ["What is the funniest face you can make?", "제일 웃긴 표정이 어떤 거야?"], ["Do you like magic stories with fairies or wizards?", "요정 이야기가 좋아, 마법사 이야기가 좋아?"], ["What is your favorite thing to wear?", "제일 좋아하는 옷이 뭐야?"], ["Do you like reading picture books or comic books?", "그림책이 좋아, 만화책이 좋아?"], ["What makes you feel like a superstar?", "언제 슈퍼스타가 된 것 같아?"], ["Do you like cute keychains on your bag?", "가방에 귀여운 키링 다는 거 좋아해?"], ["What tiny thing makes you super happy?", "조그맣지만 너를 진짜 행복하게 하는 게 뭐야?"], ["If you wrote a book, what would the title be?", "네가 책을 쓴다면 제목이 뭘까?"]];
+    const ANSWER_BANK = [["It was super fun!", "엄청 재미있었어!"], ["Today was pretty good.", "오늘 꽤 좋았어."], ["It was a little tiring, but fun.", "조금 피곤했지만 재미있었어."], ["We played outside during recess!", "쉬는 시간에 밖에서 놀았어!"], ["Art class was my favorite today.", "오늘 미술 시간이 제일 좋았어."], ["I sat next to my best friend.", "제일 친한 친구 옆에 앉았어."], ["My teacher told a really funny joke.", "선생님이 진짜 웃긴 농담을 하셨어."], ["I got a cute sticker today!", "오늘 귀여운 스티커 받았어!"], ["I read a cool story book.", "멋진 동화책 읽었어."], ["I drew a rainbow and a cat.", "무지개랑 고양이 그렸어."], ["We sang a happy song together.", "다 같이 신나는 노래 불렀어."], ["Math was actually pretty easy today!", "오늘 수학이 생각보다 쉬웠어!"], ["My backpack was super heavy.", "책가방이 엄청 무거웠어."], ["I helped my friend find her pencil.", "친구가 연필 찾는 거 도와줬어."], ["Nothing special, just a calm day.", "특별한 건 없었고, 차분한 하루였어."], ["I learned a new English word!", "새 영어 단어 하나 배웠어!"], ["I raised my hand three times!", "오늘 손 세 번 들었어!"], ["I walked home with my mom.", "엄마랑 걸어서 집에 왔어."], ["Recess felt way too short!", "쉬는 시간이 너무 짧게 느껴졌어!"], ["I have a little homework to do.", "할 숙제가 조금 있어."], ["Tomorrow is going to be even better!", "내일은 더 재미있을 것 같아!"], ["I missed my cozy bed at home.", "집에 있는 포근한 침대가 그리웠어."], ["Yeah, it's freezing out there!", "응, 밖이 진짜 엄청 추워!"], ["I'm fine, I wore a big jacket!", "괜찮아, 두꺼운 점퍼 입었어!"], ["No, I didn't catch a cold!", "아니, 감기 안 걸렸어!"], ["I have a tiny sniffle, that's all.", "코만 살짝 훌쩍거려, 괜찮아."], ["My hands were super cold outside.", "밖에 나가니까 손이 꽁꽁 시렸어."], ["It's really sunny today!", "오늘 엄청 맑아!"], ["It's cloudy and windy right now.", "지금 흐리고 바람 많이 불어."], ["I love cold weather when it snows.", "눈 올 때는 추운 날씨도 좋아."], ["I wish it would snow tomorrow!", "내일 눈 왔으면 좋겠다!"], ["I want to build a giant snowman!", "엄청 큰 눈사람 만들고 싶어!"], ["I stayed warm under my blanket.", "이불 밑에서 따뜻하게 있었어."], ["I wore my favorite fluffy scarf.", "제일 좋아하는 폭신한 목도리 했어."], ["My nose turned red from the cold!", "추워서 코가 빨개졌어!"], ["I prefer warm sunny days.", "나는 따뜻한 맑은 날이 더 좋아."], ["Rainy days make me feel sleepy.", "비 오는 날엔 졸려."], ["I jumped in a puddle yesterday!", "어제 물웅덩이에서 첨벙거렸어!"], ["Hot chocolate sounds amazing right now.", "지금 핫초코 마시면 완전 좋겠다."], ["The wind almost blew my hat off!", "바람이 모자 날릴 뻔했어!"], ["Today is a perfect stay-home day.", "오늘은 집콕하기 딱 좋은 날이야."], ["I saw a super fluffy cloud!", "엄청 몽실몽실한 구름 봤어!"], ["Spring is my favorite season.", "나는 봄을 제일 좋아해."], ["I'm staying nice and cozy inside!", "집 안에서 따뜻하고 포근하게 있어!"], ["My winter break starts soon!", "겨울방학 곧 시작해!"], ["I'm already on winter break!", "나 벌써 겨울방학이야!"], ["I want to sleep in every morning!", "매일 아침에 늦잠 자고 싶어!"], ["I'm going to build a huge LEGO city.", "엄청 큰 레고 도시 만들 거야."], ["I want to practice piano every day.", "매일 피아노 연습하고 싶어."], ["We might visit Grandma's house.", "할머니 댁에 놀러 갈지도 몰라."], ["I want to go to a fun park.", "재미있는 공원에 가고 싶어."], ["I'm going to watch lots of cartoons!", "만화 많이 볼 거야!"], ["I want to eat yummy strawberry cake.", "맛있는 딸기 케이크 먹고 싶어."], ["I want to play outside with my friends.", "친구들이랑 밖에서 놀고 싶어."], ["It's Tuesday today!", "오늘은 화요일이야!"], ["Wait, is it already Friday?", "잠깐, 벌써 금요일이야?"], ["I love Saturdays the most!", "나는 토요일이 제일 좋아!"], ["Staying home in pajamas is the best.", "잠옷 입고 집콕하는 게 최고야."], ["I'm excited to go shopping with Mom.", "엄마랑 쇼핑 가는 거 기대돼."], ["I want to learn how to draw better.", "그림 더 잘 그리는 법 배우고 싶어."], ["I'm going to collect cute stickers!", "귀여운 스티커 모을 거야!"], ["Maybe we'll watch a movie tonight.", "오늘 밤에 영화 볼지도 몰라."], ["I miss my friends a little on break.", "방학이면 친구들이 조금 보고 싶어."], ["Monday mornings are always sleepy.", "월요일 아침은 맨날 졸려."], ["I want to try baking cookies!", "쿠키 구워보고 싶어!"], ["I'm just going to relax and have fun.", "그냥 편하게 쉬면서 신나게 놀 거야."], ["The pizza was the yummiest!", "피자가 제일 맛있었어!"], ["I loved the sweet strawberries today!", "오늘 달콤한 딸기가 제일 맛있었어!"], ["We had rice and yummy soup.", "밥이랑 맛있는 국 먹었어."], ["Ice cream is always my favorite.", "아이스크림은 언제나 최애야."], ["I ate crunchy snacks after school.", "하교하고 바삭한 과자 먹었어."], ["Chocolate milk makes me happy!", "초코우유 마시면 기분 좋아져!"], ["I really like warm noodles.", "따뜻한 면 요리 진짜 좋아해."], ["I had pancakes for breakfast!", "아침에 팬케이크 먹었어!"], ["Cheese tteokbokki is so good!", "치즈 떡볶이 진짜 맛있어!"], ["I want something sweet right now.", "지금 달달한 거 먹고 싶어."], ["I don't really like spicy food.", "매운 음식은 별로 안 좋아해."], ["Grapes are super juicy today!", "오늘 포도가 엄청 달고 즙이 많아!"], ["I ate lunch with my best friend.", "제일 친한 친구랑 점심 먹었어."], ["My favorite cake is strawberry cream.", "제일 좋아하는 케이크는 딸기 생크림이야."], ["I'm hungry already!", "나 벌써 배고파!"], ["I'm super full right now.", "지금 배 완전 불러."], ["I like salty fries the best.", "짭짤한 감자튀김이 제일 좋아."], ["Waffles with honey are awesome.", "꿀 뿌린 와플 진짜 최고야."], ["I drank warm milk before studying.", "공부하기 전에 따뜻한 우유 마셨어."], ["I want to open a cute cupcake shop!", "귀여운 컵케이크 가게 열고 싶어!"], ["I tried a new snack and loved it.", "새 과자 먹어봤는데 진짜 맛있었어."], ["Everything tasted good today!", "오늘 다 맛있었어!"], ["I'm feeling super happy today!", "오늘 기분 완전 좋아!"], ["I'm a little sleepy right now.", "지금 조금 졸려."], ["I feel cozy and relaxed.", "포근하고 마음이 편해."], ["I'm super excited about tomorrow!", "내일이 엄청 기대돼!"], ["I felt proud when I finished my work.", "내 할 일 다 끝냈을 때 뿌듯했어."], ["I was a bit nervous at first.", "처음엔 조금 떨렸어."], ["I'm feeling full of energy!", "에너지 넘쳐!"], ["I feel calm like a quiet morning.", "조용한 아침처럼 차분해."], ["I felt a little sad, but I'm okay now.", "조금 슬펐는데 지금은 괜찮아."], ["My mood is bright yellow today!", "오늘 내 기분은 밝은 노란색이야!"], ["I'd give today a 10 out of 10!", "오늘 하루에 10점 만점에 10점!"], ["I'd give today an 8 out of 10.", "오늘 하루에 8점 줄래."], ["I'm feeling silly and giggly!", "오늘 장난치고 싶고 웃음이 나!"], ["I felt surprised when I saw that!", "그거 봤을 때 깜짝 놀랐어!"], ["Big hugs always cheer me up.", "꼭 안아주면 언제나 기분 풀려."], ["Drawing helps me feel better.", "그림 그리면 기분이 나아져."], ["Listening to music makes me calm.", "음악 들으면 마음이 차분해져."], ["I'm feeling pretty good, thanks!", "꽤 좋아, 고마워!"], ["Today felt like a sunny-day good!", "오늘은 햇살 좋은 날처럼 기분 좋았어!"], ["I felt brave trying something new.", "새로운 거 해볼 때 용감한 기분이었어."], ["I just want to chill right now.", "지금은 그냥 편하게 쉬고 싶어."], ["I'm happy because I'm talking to you!", "언니랑 얘기해서 기분 좋아!"], ["I played with my best friend today.", "오늘 제일 친한 친구랑 놀았어."], ["My sister and I laughed so hard!", "언니/동생이랑 엄청 크게 웃었어!"], ["Dad is the funniest in our family.", "우리 가족 중에 아빠가 제일 웃겨."], ["Mom gives the warmest hugs.", "엄마가 제일 따뜻하게 안아줘."], ["I made a new friend at school!", "학교에서 새 친구 사귀었어!"], ["We shared yummy snacks together.", "같이 맛있는 간식 나눠 먹었어."], ["My best friend is super kind.", "내 제일 친한 친구는 진짜 친절해."], ["We played tag on the playground.", "운동장에서 술래잡기 했어."], ["I love spending time with my family.", "가족이랑 시간 보내는 거 좋아해."], ["I said thank you to my mom today.", "오늘 엄마한테 고맙다고 했어."], ["Playing together is way more fun.", "같이 노는 게 훨씬 재미있어."], ["Sometimes I like quiet alone time too.", "가끔은 조용히 혼자 있는 시간도 좋아."], ["We took a super silly selfie!", "엄청 웃긴 셀카 찍었어!"], ["My sister helped me with my toys.", "언니/동생이 장난감 정리 도와줬어."], ["I want to have a fun friend party.", "친구들이랑 신나는 파티 하고 싶어."], ["My friend wore a cute pink hoodie.", "친구가 귀여운 핑크 후드티 입었어."], ["We always walk home smiling.", "우리는 항상 웃으면서 집에 걸어와."], ["Grandma tells the best stories.", "할머니가 이야기를 제일 재미있게 해줘."], ["I love giving handmade cards.", "손으로 만든 카드 주는 거 좋아해."], ["My family cheered for me!", "가족들이 나를 응원해줬어!"], ["She always listens when I talk.", "걔는 내가 말할 때 항상 잘 들어줘."], ["We're a really awesome team!", "우리는 진짜 멋진 팀이야!"], ["I practiced piano for 20 minutes!", "피아노 20분 연습했어!"], ["I built a cute pink LEGO house.", "귀여운 핑크 레고 집 만들었어."], ["I love drawing cute animals.", "귀여운 동물 그리는 거 제일 좋아해."], ["I can spin a hula hoop really fast!", "훌라우프 진짜 빠르게 돌릴 수 있어!"], ["Roller skating makes me feel like flying!", "인라인 타면 날아가는 것 같아!"], ["I love collecting tiny cute stickers.", "조그맣고 귀여운 스티커 모으는 거 좋아해."], ["I finished a tricky puzzle today!", "오늘 어려운 퍼즐 다 맞췄어!"], ["I made a cool paper airplane.", "멋진 종이비행기 만들었어."], ["Coloring with pastel markers is fun.", "파스텔 마커로 색칠하는 거 재미있어."], ["I like staying cozy and playing indoors.", "포근하게 집 안에서 노는 거 좋아해."], ["I love running around outside!", "밖에서 뛰어노는 거 완전 좋아해!"], ["My favorite song is super catchy.", "내가 제일 좋아하는 노래 완전 중독성 있어."], ["I like hide-and-seek the best.", "숨바꼭질이 제일 좋아."], ["I made up a silly song today!", "오늘 웃긴 노래 하나 지어 불렀어!"], ["My piano piece is getting easier.", "피아노 곡이 점점 쉬워지고 있어."], ["I decorated my desk with tiny figures.", "책상을 작은 피규어들로 꾸몄어."], ["I love playing with soft clay.", "말랑한 클레이로 노는 거 좋아해."], ["I tried a brand-new craft today.", "오늘 완전히 새로운 만들기 해봤어."], ["Dancing in my room is so fun!", "내 방에서 춤추는 거 진짜 재미있어!"], ["I want to build a giant castle next.", "다음엔 엄청 큰 성을 만들고 싶어."], ["I'm getting really good at drawing stars!", "별 그리는 게 점점 늘고 있어!"], ["I love making little gifts for my family.", "가족들 줄 작은 선물 만드는 거 좋아해."], ["Extra playtime, for sure!", "당연히 놀이 시간 추가지!"], ["I'd rather fly high in the sky!", "하늘 높이 날아다니고 싶어!"], ["A cute pet unicorn!", "귀여운 애완 유니콘!"], ["Ice cream every day — easy!", "매일 아이스크림 — 완전 쉽지!"], ["A cozy treehouse sounds awesome!", "아늑한 나무 위 집 완전 멋있겠다!"], ["I want to shrink to LEGO size!", "레고 크기로 작아지고 싶어!"], ["Talking to animals would be amazing!", "동물이랑 말할 수 있으면 진짜 대박이야!"], ["I'd rather swim like a mermaid!", "인어처럼 수영하고 싶어!"], ["Rainbow hair would look so cool!", "무지개 머리 진짜 멋질 것 같아!"], ["Going to space sounds super exciting!", "우주 여행 진짜 신날 것 같아!"], ["Riding a giant fluffy cat!", "거대하고 복슬복슬한 고양이 타기!"], ["Pajamas all day, please!", "하루 종일 잠옷이요!"], ["Bubble snow would be so pretty!", "비눗방울 눈 진짜 예쁘겠다!"], ["A soft cloud bed for sure!", "푹신한 구름 침대 무조건!"], ["Bubbles are way more fun!", "비눗방울이 훨씬 재미있어!"], ["A magic show with lots of sparkles!", "반짝거리는 마술 쇼!"], ["Super speed so I'm never late!", "안 늦게 초스피드 갖고 싶어!"], ["Glitter paint makes everything pretty!", "반짝이 물감이면 다 예뻐져!"], ["A friendly robot helper!", "착한 로봇 도우미!"], ["Cozy inside with a warm blanket!", "따뜻한 이불 덮고 집콕!"], ["Pink bananas sound super cute!", "핑크 바나나 엄청 귀엽겠다!"], ["A slide from my bed every morning!", "매일 아침 침대 미끄럼틀 타고 내려오기!"], ["I love fluffy cats so much!", "복슬복슬한 고양이 진짜 좋아해!"], ["I'm allergic to cats, sadly.", "아쉽게도 고양이 알러지가 있어."], ["I'd love to be a playful puppy!", "장난꾸러기 강아지가 되어 보고 싶어!"], ["Penguins are so cute when they waddle.", "펭귄 뒤뚱거리는 거 너무 귀여워."], ["I want a superpower to teleport!", "순간이동 초능력 갖고 싶어!"], ["I'd paint the sky pastel pink!", "하늘을 파스텔 핑크로 칠할래!"], ["My superhero name would be Star Girl!", "내 슈퍼히어로 이름은 스타 걸이야!"], ["My cape would sparkle like diamonds!", "내 망토는 다이아몬드처럼 반짝일 거야!"], ["I'd fly right to a candy island!", "사탕 섬으로 바로 날아갈래!"], ["Inside the treasure chest are tiny gems!", "보물상자 안에는 작은 보석들이 있을 거야!"], ["My toys would throw a secret party!", "내 장난감들이 비밀 파티를 열 거야!"], ["I'd name a pet cloud Fluffy!", "구름 이름은 플러피라고 지을래!"], ["A chocolate house would smell amazing!", "초콜릿 집 냄새 진짜 좋겠다!"], ["I'd ask a fairy for one magic wish!", "요정한테 마법 소원 하나 빌래!"], ["A rabbit would be the best student!", "토끼가 제일 공부 잘하는 학생일 거야!"], ["Cats would probably say 'Give me snacks!'", "고양이는 '간식 줘!'라고 할 걸!"], ["I saw a cute squirrel at the park!", "공원에서 귀여운 다람쥐 봤어!"], ["Dolphins look so happy swimming.", "돌고래는 헤엄칠 때 엄청 행복해 보여."], ["My robot helper would tidy my room!", "로봇 도우미가 내 방 정리해 줄 거야!"], ["I'd make a planet full of cute puppies!", "귀여운 강아지 가득한 행성 만들래!"], ["My shoes would say 'Let's run faster!'", "내 신발은 '더 빨리 뛰자!'라고 할 거야!"], ["I love tiny ladybugs on green leaves!", "초록 잎 위 작은 무당벌레 좋아해!"], ["I'm getting a little sleepy now.", "이제 조금 졸려."], ["I'm wearing my cozy star pajamas!", "포근한 별 잠옷 입었어!"], ["I sleep with my favorite plushie.", "제일 좋아하는 인형이랑 같이 자."], ["I want to dream about flying tonight!", "오늘 밤엔 하늘 나는 꿈 꾸고 싶어!"], ["I brushed my teeth already!", "양치 벌써 했어!"], ["I like having a soft nightlight on.", "은은한 무드등 켜두는 게 좋아."], ["Yes, I watched Demon Hunters today!", "응, 오늘 데몬헌터스 봤어!"], ["That show is literally my favorite!", "그 만화 진짜 내 최애야!"], ["My favorite color is pastel purple!", "제일 좋아하는 색은 연보라색이야!"], ["My favorite number is seven!", "제일 좋아하는 숫자는 7이야!"], ["I love sparkling star stickers!", "반짝이는 별 스티커 좋아해!"], ["I want to read a funny bedtime book.", "자기 전에 웃긴 책 읽고 싶어."], ["I'm a total early bird!", "나는 완전 아침형 인간이야!"], ["I'm a sleepyhead in the morning.", "나는 아침에 잠꾸러기야."], ["I'm thankful for my yummy dinner!", "맛있는 저녁밥이 고마웠어!"], ["The best part of today was chatting!", "오늘 제일 좋았던 건 수다 떤 거야!"], ["I love cute keychains on my backpack!", "가방에 귀여운 키링 다는 거 좋아해!"], ["I love singing along to movie songs.", "영화 노래 따라 부르는 거 좋아해."], ["Pastel colors make my room so pretty.", "파스텔 색깔이면 내 방이 너무 예뻐져."], ["I had a super funny dream last night!", "어젯밤에 엄청 웃긴 꿈 꿨어!"], ["Tomorrow is going to be awesome!", "내일은 완전 멋진 날이 될 거야!"], ["Goodnight! Big hug and high-five!", "잘 자! 큰 포옹이랑 하이파이브!"]];
+    const EXPR_BANK = [["How's it going?", "잘 지내? / 어때?"], ["What's up?", "별일 없어? / 뭐 해?"], ["Long time no see!", "오랜만이야!"], ["Good to see you!", "만나서 반가워!"], ["Have a great day!", "좋은 하루 보내!"], ["See you around!", "또 봐!"], ["Catch you later!", "이따 봐!"], ["Take care!", "잘 지내 / 조심해!"], ["Have a good one!", "좋은 하루 보내!"], ["How was your day?", "오늘 하루 어땠어?"], ["How are you holding up?", "잘 버티고 있어? / 괜찮아?"], ["You made it!", "도착했구나! / 해냈구나!"], ["Welcome back!", "돌아온 걸 환영해!"], ["Nice to meet you again!", "다시 만나서 반가워!"], ["Morning!", "좋은 아침!"], ["Nighty night!", "잘 자! (귀여운 표현)"], ["Sleep tight!", "푹 자!"], ["Sweet dreams!", "좋은 꿈 꿔!"], ["Don't be a stranger!", "자주 연락해 / 또 놀러 와!"], ["Say hi for me!", "나 대신 안부 전해줘!"], ["Look who's here!", "어머, 누가 왔나 봐!"], ["Missed you!", "보고 싶었어!"], ["All good?", "다 괜찮아?"], ["Ready to roll?", "출발할 준비 됐어?"], ["Let's get started!", "자, 시작해 볼까!"], ["No way!", "말도 안 돼! / 진짜로?"], ["Seriously?", "진짜야? / 정말?"], ["That's awesome!", "완전 멋지다!"], ["So cool!", "너무 멋져!"], ["Oh, nice!", "오, 좋다!"], ["Lucky you!", "부럽다! / 운 좋다!"], ["How fun!", "진짜 재미있겠다!"], ["Yay!", "야호! / 신난다!"], ["Whoa, really?", "와, 정말?"], ["Are you kidding me?", "장난이지? / 진짜야?"], ["I can't believe it!", "믿기지가 않아!"], ["That's hilarious!", "진짜 웃기다!"], ["Too funny!", "너무 웃겨!"], ["Love that!", "그거 완전 좋다!"], ["Sounds like a blast!", "완전 신나겠다!"], ["What a surprise!", "깜짝이야!"], ["You're kidding!", "거짓말! / 진짜?"], ["That's wild!", "대박이다!"], ["Oh my goodness!", "세상에!"], ["Goodness gracious!", "어머나!"], ["You made my day!", "너 덕분에 오늘 기분 최고야!"], ["Best news ever!", "역대급 좋은 소식이야!"], ["Shut the front door!", "에이 설마! (귀여운 감탄)"], ["Stop it, that's so cute!", "어머, 너무 귀엽잖아!"], ["I'm obsessed!", "나 이거에 완전 빠졌어!"], ["Good job!", "잘했어!"], ["Way to go!", "바로 그거야! / 잘했어!"], ["You nailed it!", "완벽하게 해냈어!"], ["You got this!", "넌 할 수 있어!"], ["Keep it up!", "계속 그렇게 잘해!"], ["High five!", "하이파이브!"], ["Nice try!", "좋은 시도였어!"], ["You rock!", "너 진짜 최고야!"], ["Super proud of you!", "너 진짜 자랑스러워!"], ["That's so smart!", "진짜 똑똑하다!"], ["You're a natural!", "타고났는데!"], ["You're improving so fast!", "실력이 엄청 빨리 느네!"], ["Spot on!", "딱 맞았어!"], ["Look at you go!", "와, 진짜 잘한다!"], ["You're a superstar!", "너 완전 슈퍼스타야!"], ["That was amazing!", "진짜 멋졌어!"], ["Bravo!", "브라보!"], ["You did it!", "해냈구나!"], ["Give yourself a hand!", "스스로한테 박수 쳐줘!"], ["Almost there!", "거의 다 왔어!"], ["Don't give up!", "포기하지 마!"], ["Take your time!", "천천히 해도 돼!"], ["That's totally okay!", "완전 괜찮아!"], ["Better luck next time!", "다음엔 더 잘 될 거야!"], ["I believe in you!", "난 너 믿어!"], ["For sure!", "당연하지! / 물론!"], ["Totally!", "완전 그렇지!"], ["Exactly!", "바로 그거야!"], ["You bet!", "물론이지!"], ["Same here!", "나도 그래!"], ["Me too!", "나도!"], ["I know, right?", "내 말이 그 말이야!"], ["Sounds good!", "좋아!"], ["Makes sense!", "말 되네! / 이해돼!"], ["Fair enough!", "그럴 만하네!"], ["True that!", "맞는 말이야!"], ["Count me in!", "나도 껴줘! / 나도 할래!"], ["Absolutely!", "당연하죠!"], ["Definitely!", "무조건!"], ["Of course!", "물론이지!"], ["No doubt!", "의심할 여지 없이!"], ["I hear you!", "무슨 말인지 알겠어!"], ["Good point!", "좋은 지적/생각이야!"], ["Good call!", "잘 골랐어! / 좋은 선택이야!"], ["I'm down!", "나 좋아! / 콜!"], ["Why not?", "좋지! 안 될 거 뭐 있어?"], ["Deal!", "약속! / 콜!"], ["Roger that!", "알겠어! (장난스럽게)"], ["Got it!", "알았어!"], ["Copy that!", "이해 완료!"], ["I'm over the moon!", "날아갈 듯이 기뻐!"], ["I'm pumped!", "완전 신나! / 기대돼!"], ["I'm thrilled!", "엄청 기뻐!"], ["I'm a bit worn out.", "조금 지쳤어."], ["I'm exhausted.", "완전 녹초야."], ["I'm starving!", "배고파 죽겠어!"], ["I'm stuffed!", "배가 터질 것 같아!"], ["I'm super cozy.", "완전 포근해."], ["I'm feeling down.", "기분이 조금 울적해."], ["I'm a little nervous.", "조금 떨려."], ["I have butterflies!", "너무 설레고 떨려!"], ["I'm bored out of my mind.", "심심해 죽겠어."], ["I'm feeling much better.", "기분이 훨씬 나아졌어."], ["What a relief!", "휴, 다행이다!"], ["I'm so glad!", "정말 다행이야/기뻐!"], ["I'm bummed out.", "좀 아쉽고 시무룩해."], ["I'm wide awake!", "정신이 말똥말똥해!"], ["I'm half asleep.", "반쯤 졸고 있어."], ["I feel right at home.", "내 집처럼 완전 편해."], ["I'm proud of myself.", "나 자신이 뿌듯해."], ["I'm feeling silly!", "장난치고 싶은 기분이야!"], ["I'm totally chill.", "완전 여유롭고 편해."], ["That made me smile.", "그거 듣고 웃었어."], ["My heart is full.", "마음이 따뜻하고 꽉 차."], ["I'm on cloud nine!", "세상에서 제일 행복해!"], ["It's freezing out there!", "밖이 엄청 춥다!"], ["Bundle up!", "따뜻하게 껴입어!"], ["Stay warm!", "따뜻하게 있어!"], ["It's chilly today.", "오늘 쌀쌀하다."], ["It's pouring outside!", "밖에 비가 쏟아져!"], ["It's drizzling.", "이슬비가 내려."], ["What a gorgeous day!", "날씨 진짜 끝내준다!"], ["Nice and sunny!", "햇살 좋고 따뜻하네!"], ["It's super windy.", "바람이 엄청 불어."], ["Soak up the sun!", "햇빛 듬뿍 쬐자!"], ["Dress in layers.", "옷을 여러 겹 겹쳐 입어."], ["Don't catch a cold!", "감기 조심해!"], ["Time flies!", "시간 진짜 빨리 간다!"], ["What a long day!", "오늘 하루 정말 길었다!"], ["Finally the weekend!", "드디어 주말이다!"], ["TGIF!", "불금이다! (금요일 만세!)"], ["Just another day.", "평소 같은 하루야."], ["I slept like a baby.", "꿀잠 잤어."], ["I slept in today.", "오늘 늦잠 잤어."], ["I'm running late!", "나 늦었어!"], ["Right on time!", "딱 제시간이네!"], ["Just chilling at home.", "집에서 그냥 쉬는 중이야."], ["Let's call it a day.", "오늘은 이만 마무리하자."], ["Tomorrow is a brand-new day!", "내일은 또 새로운 하루야!"], ["Stay cozy!", "포근하게 잘 지내!"], ["So yummy!", "진짜 맛있다!"], ["It's delicious!", "맛있어!"], ["It melts in your mouth!", "입에서 살살 녹아!"], ["Hits the spot!", "딱 원하던 맛이야!"], ["I'm craving ice cream!", "아이스크림 완전 땡겨!"], ["Save room for dessert!", "디저트 먹을 배 남겨둬!"], ["Dig in!", "많이 먹어! / 잘 먹겠습니다!"], ["Bon appétit!", "맛있게 드세요!"], ["Just one more bite!", "딱 한 입만 더!"], ["I have a sweet tooth.", "나 단 거 진짜 좋아해."], ["That smells amazing!", "냄새 진짜 좋다!"], ["Grab a snack!", "간식 하나 챙겨 먹어!"], ["Grab a bite!", "간단히 뭐 좀 먹자!"], ["It's finger-licking good!", "손가락 빨 만큼 맛있어!"], ["Not my cup of tea.", "내 취향은 아니야."], ["It's a little spicy.", "조금 매워."], ["Sweet and salty!", "단짠단짠!"], ["Super crunchy!", "엄청 바삭해!"], ["Nice and warm.", "따뜻하고 좋다."], ["Treat yourself!", "오늘 나한테 맛있는 거 선물해!"], ["Seconds, please!", "한 그릇 더 주세요!"], ["I'm thirsty!", "목말라!"], ["Want a sip?", "한 모금 마실래?"], ["Let's split it!", "반씩 나눠 먹자!"], ["Leftovers for tomorrow!", "내일 먹을 걸로 남겨두자!"], ["Excuse me!", "실례합니다!"], ["Pardon me?", "뭐라고 했어? (다시 말해줄래?)"], ["Say that again?", "한 번만 더 말해줄래?"], ["Slow down a bit, please.", "조금만 천천히 말해줘."], ["Could you help me?", "나 좀 도와줄 수 있어?"], ["Give me a hand?", "손 좀 빌려줄래?"], ["Thanks a bunch!", "정말 고마워!"], ["Thanks a million!", "백만 번 고마워!"], ["I appreciate it!", "고마워 / 감사해!"], ["Anytime!", "언제든지! (천만에!)"], ["No problem!", "별일 아니야 / 괜찮아!"], ["Don't mention it!", "천만에요!"], ["My bad!", "내 실수야!"], ["Oops, sorry!", "앗, 미안!"], ["No worries!", "걱정 마!"], ["Go right ahead!", "먼저 해 / 괜찮아!"], ["After you!", "먼저 가세요!"], ["Hold on a sec!", "잠깐만 기다려!"], ["Hang on!", "잠깐만!"], ["Be right back!", "금방 올게! (BRB)"], ["Just a moment!", "잠시만요!"], ["Let me check!", "확인해 볼게!"], ["Good thinking!", "좋은 생각이야!"], ["Bless you!", "건강해라! (재채기할 때)"], ["You're the best!", "너 진짜 최고야!"], ["Wanna hang out?", "같이 놀래?"], ["It's your turn!", "네 차례야!"], ["My turn!", "내 차례야!"], ["Ready, set, go!", "준비, 땅!"], ["Good game!", "재미있는 게임이었어!"], ["Better not peek!", "몰래 보기 없기!"], ["Cross your fingers!", "행운을 빌어!"], ["Pinky promise!", "새끼손가락 걸고 약속!"], ["Best friends forever!", "영원한 단짝! (BFF)"], ["Count to ten!", "열까지 세어 봐!"], ["Wait for me!", "나 기다려줘!"], ["Keep up!", "잘 따라와!"], ["Watch out!", "조심해!"], ["Heads up!", "앞/위 조심해! / 미리 알려줄게!"], ["Let's take turns.", "번갈아 가면서 하자."], ["Share and care!", "나눠 쓰면 더 좋아!"], ["That's not fair!", "그건 반칙이야!"], ["Fair play!", "정정당당하게!"], ["Let's do it again!", "또 하자!"], ["One more time!", "한 번만 더!"], ["Piece of cake!", "식은 죽 먹기지!"], ["Easy peasy!", "완전 쉽지!"], ["Break a leg!", "잘 하고 와! (공연·발표 응원)"], ["Show and tell!", "물건 보여주며 설명하기!"], ["School's out!", "학교 끝났다!"], ["Guess what?", "있잖아, 뭔지 알아?"], ["You know what?", "그거 알아?"], ["Tell me more!", "더 말해줘!"], ["What happened next?", "그다음엔 어떻게 됐어?"], ["How come?", "왜? / 어째서?"], ["What do you mean?", "무슨 뜻이야?"], ["Wait, really?", "잠깐, 진짜?"], ["Let me guess!", "내가 맞춰볼게!"], ["Pick one!", "하나 골라봐!"], ["Your call!", "네가 정해!"], ["What's your favorite?", "네 최애가 뭐야?"], ["Quick question!", "짧은 질문 하나만!"], ["Just curious!", "그냥 궁금해서!"], ["For real?", "진짜로?"], ["What do you think?", "넌 어떻게 생각해?"], ["Isn't that cute?", "그거 귀엽지 않아?"], ["Right?", "그렇지?"], ["Or something like that!", "뭐 그런 느낌이야!"], ["It's up to you!", "네 마음대로 해!"], ["Either works!", "둘 다 좋아!"], ["Take a wild guess!", "아무거나 찍어 봐!"], ["Fun fact!", "재미있는 사실 하나!"], ["By the way...", "그건 그렇고..."], ["Speaking of which...", "말이 나왔으니 말인데..."], ["Oh, I almost forgot!", "아, 깜빡할 뻔했다!"], ["Well...", "음... / 그러니까..."], ["Let's see...", "어디 보자..."], ["Kind of!", "약간 / 좀 그래!"], ["Sort of!", "어느 정도는!"], ["A little bit.", "조금."], ["Pretty much!", "대체로 그래!"], ["Not really.", "그다지 아니야."], ["Almost!", "거의!"], ["Just kidding!", "농담이야! (JK)"], ["No big deal!", "별일 아니야!"], ["Here you go!", "자, 여기 있어!"], ["There you go!", "그렇지! / 자 됐어!"], ["All set!", "준비 끝! / 다 됐어!"], ["Good enough!", "이 정도면 충분해!"], ["Wait a second!", "잠깐만!"], ["Never mind!", "아니야, 신경 쓰지 마!"], ["Oh, gotcha!", "아, 알았어!"], ["I'm not sure.", "잘 모르겠어."], ["It depends!", "그때그때 달라!"], ["Good guess!", "잘 맞췄네! (비슷했어!)"], ["Close enough!", "거의 비슷해!"], ["Hands down!", "단연코! / 무조건!"], ["That's all!", "그게 다야!"], ["So far so good!", "지금까지는 순조로워!"], ["At last!", "드디어!"], ["See you soon!", "곧 또 봐!"], ["See you tomorrow!", "내일 봐!"], ["See you next time!", "다음에 또 봐!"], ["Talk to you later!", "나중에 또 얘기해!"], ["Bye for now!", "일단 안녕!"], ["Have fun!", "재미있게 놀아!"], ["Good luck!", "행운을 빌어!"], ["Stay safe!", "조심히 다녀!"], ["Get home safe!", "조심히 들어가!"], ["Have a sweet night!", "달콤한 밤 보내!"], ["Don't forget to brush your teeth!", "양치 잊지 마!"], ["Big hug!", "꼭 안아주기!"], ["Sending you a high-five!", "하이파이브 보낼게!"], ["Thanks for chatting!", "수다 떨어줘서 고마워!"], ["That was so much fun!", "진짜 너무 재미있었어!"], ["Can't wait for next time!", "다음이 벌써 기대돼!"], ["Keep smiling!", "계속 웃어!"], ["You did awesome today!", "오늘 진짜 잘했어!"], ["Be proud of yourself!", "스스로 뿌듯해해도 돼!"], ["Rest up!", "푹 쉬어!"], ["Go get some sleep!", "이제 코 자자!"], ["Later, alligator!", "나중에 봐! (웃긴 작별인사)"], ["In a while, crocodile!", "조금 이따 봐! (짝꿍 인사)"], ["Catch you on the flip side!", "다음에 또 만나!"], ["Until next time!", "다음에 만날 때까지 안녕!"]];
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function speakFromBank(kind) {
+      if (kind === 'q') {
+        const [en, ko] = pickRandom(QUESTION_BANK);
+        state.chats[state.child].push({ role: 'assistant', text: en, tip: `질문 뜻: ${ko}` });
+        render(); save(); speak(en);
+      } else if (kind === 'e') {
+        const [en, ko] = pickRandom(EXPR_BANK);
+        const line = `Today's American expression is: ${en}`;
+        state.chats[state.child].push({ role: 'assistant', text: line, tip: `미국식 표현: ${en} — ${ko}` });
+        render(); save(); speak(en);
+      } else if (kind === 'a') {
+        const [en, ko] = pickRandom(ANSWER_BANK);
+        const inp = document.getElementById('chatInput');
+        if (inp) { inp.value = en; inp.focus(); }
+        showToast(`답변 힌트: ${en} (${ko})`);
+      }
+    }
+    const rq = document.getElementById('randQBtn');
+    if (rq) rq.addEventListener('click', () => speakFromBank('q'));
+    const ha = document.getElementById('hintABtn');
+    if (ha) ha.addEventListener('click', () => speakFromBank('a'));
+    const reBtn = document.getElementById('randExprBtn');
+    if (reBtn) reBtn.addEventListener('click', () => speakFromBank('e'));
+
+
+    // === Seamless A/B Double-Buffered Video Crossfade Engine ===
+    (function setupSmoothStage() {
+      const stageA = document.getElementById('stageA');
+      const stageB = document.getElementById('stageB');
+      if (!stageA || !stageB) return;
+      let activeEl = stageA, standbyEl = stageB;
+      let currentSlot = 'idle', currentUrl = '';
+      let transitioning = false;
+
+      function pickNextUrl(slot) {
+        const list = (window.flowPlaylists && window.flowPlaylists[slot]) || [];
+        if (!list.length) return '';
+        if (list.length === 1) return list[0];
+        const choices = list.filter(u => u !== currentUrl);
+        return choices[Math.floor(Math.random() * choices.length)] || list[0];
+      }
+
+      function preloadStandby(slot) {
+        const url = pickNextUrl(slot);
+        if (!url || standbyEl.dataset.nextUrl === url) return;
+        standbyEl.dataset.nextUrl = url;
+        standbyEl.src = url;
+        standbyEl.preload = 'auto';
+        standbyEl.load();
+      }
+
+      function crossfadeTo(slot, forcedUrl) {
+        const has = (s) => (window.flowPlaylists && window.flowPlaylists[s]?.length > 0);
+        const target = has(slot) ? slot : (has('idle') ? 'idle' : null);
+        if (!target || transitioning) return;
+        const nextUrl = forcedUrl || (standbyEl.dataset.nextSlot === target && standbyEl.dataset.nextUrl) || pickNextUrl(target);
+        if (!nextUrl) return;
+
+        transitioning = true;
+        currentSlot = target;
+        if (standbyEl.getAttribute('src') !== nextUrl) {
+          standbyEl.src = nextUrl;
+          standbyEl.load();
+        }
+        standbyEl.currentTime = 0;
+
+        const doSwap = () => {
+          standbyEl.play().catch(() => {});
+          standbyEl.classList.add('active');
+          activeEl.classList.remove('active');
+          const prev = activeEl;
+          activeEl = standbyEl;
+          standbyEl = prev;
+          currentUrl = nextUrl;
+          standbyEl.dataset.nextUrl = '';
+          standbyEl.dataset.nextSlot = currentSlot;
+          setTimeout(() => {
+            transitioning = false;
+            preloadStandby(currentSlot);
+            standbyEl.dataset.nextSlot = currentSlot;
+          }, 920);
+        };
+
+        if (standbyEl.readyState >= 2) doSwap();
+        else {
+          const fallbackTimer = setTimeout(doSwap, 1500);
+          standbyEl.addEventListener('canplay', () => { clearTimeout(fallbackTimer); doSwap(); }, { once: true });
+        }
+      }
+
+      // Start overlapping dissolve 0.95s BEFORE clip ends!
+      [stageA, stageB].forEach(el => {
+        el.addEventListener('timeupdate', () => {
+          if (el !== activeEl || transitioning) return;
+          if (el.duration && el.duration - el.currentTime <= 0.95) {
+            crossfadeTo(currentSlot);
+          }
+        });
+        el.addEventListener('ended', () => {
+          if (el === activeEl) crossfadeTo(currentSlot);
+        });
+      });
+
+      window.transitionStageTo = (mode) => {
+        const has = (s) => (window.flowPlaylists && window.flowPlaylists[s]?.length > 0);
+        const target = has(mode) ? mode : (has('idle') ? 'idle' : null);
+        if (!target) return;
+        // Skip hard restart if already happily playing the same mood clip
+        if (currentUrl && target === currentSlot && !activeEl.paused) return;
+        crossfadeTo(target);
+      };
+    })();
+
+    render();
+    fetchSeoulWeather();
+  </script>
+</body>
+</html>
