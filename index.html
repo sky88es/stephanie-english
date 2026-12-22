@@ -428,32 +428,56 @@
       });
     }
 
+    let speechUnlocked = false;
+    function unlockSpeech() {
+      if (speechUnlocked || !('speechSynthesis' in window)) return;
+      try {
+        const silent = new SpeechSynthesisUtterance(' ');
+        silent.volume = 0; silent.lang = 'en-US';
+        window.speechSynthesis.speak(silent);
+        speechUnlocked = true;
+      } catch (err) {}
+    }
+    ['pointerdown', 'touchstart', 'click'].forEach(ev => {
+      document.addEventListener(ev, unlockSpeech, { once: true, passive: true });
+    });
+
+    let activeUtterance = null;
     function speak(text) {
       if (!('speechSynthesis' in window) || !text) {
-        showToast('이 화면에서는 소리가 차단될 수 있어요. Chrome/Safari로 열어주세요!');
+        showToast('이 브라우저에서는 음성 읽기가 차단되어 있어요. Chrome/Safari로 열어주세요!');
         return;
       }
+      unlockSpeech();
+      const synth = window.speechSynthesis;
       try {
-        window.speechSynthesis.cancel();
-        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        if (synth.speaking || synth.pending) synth.cancel();
+        if (synth.paused) synth.resume();
       } catch (e) {}
-      const u = new SpeechSynthesisUtterance(text);
+      const u = new SpeechSynthesisUtterance(String(text).trim());
+      activeUtterance = u; // prevent GC cutting off speech on iOS/Android
       u.lang = 'en-US'; u.volume = 1; u.rate = Number(state.speed) || 0.9; u.pitch = 1.06;
-      const list = window.speechSynthesis.getVoices() || voices;
-      const pick = list.find(v => v.name === state.voiceName) || list.find(v => /^en[-_]US/i.test(v.lang)) || list.find(v => /^en/i.test(v.lang));
+      const list = synth.getVoices() || voices;
+      const pick = list.find(v => v.name === state.voiceName)
+        || list.find(v => /^en[-_]US/i.test(v.lang))
+        || list.find(v => /^en/i.test(v.lang));
       if (pick) u.voice = pick;
       u.onstart = () => setTutorMode('speaking');
-      u.onend = () => setTutorMode('idle');
+      u.onend = () => { activeUtterance = null; setTutorMode('idle'); };
       u.onerror = (ev) => {
+        activeUtterance = null;
         setTutorMode('idle');
         if (ev && ev.error !== 'interrupted' && ev.error !== 'canceled') {
-          showToast('소리가 안 나면 태블릿 무음 모드 해제 후 Chrome/Safari로 열어주세요!');
+          showToast('소리가 안 나면 🔊 다시 듣기 버튼을 눌러주세요! (태블릿 무음 모드 확인)');
         }
       };
-      setTimeout(() => {
-        try { window.speechSynthesis.resume(); window.speechSynthesis.speak(u); }
-        catch (e) { setTutorMode('idle'); }
-      }, 60);
+      try {
+        synth.resume();
+        synth.speak(u);
+      } catch (err) {
+        setTutorMode('idle');
+        showToast('음성 재생 실패 — 🔊 다시 듣기 버튼을 한 번 눌러주세요.');
+      }
     }
 
     let rec = null; let listening = false;
