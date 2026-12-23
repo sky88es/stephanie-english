@@ -212,6 +212,14 @@
             <i data-lucide="volume-2" class="w-5 h-5"></i>
           </button>
         </div>
+        <button id="geminiLiveBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 hover:opacity-95 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg transition">
+          <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-white/60"></span>
+          <span id="liveLabel">✨ Gemini Live 실시간 대화 시작 (Aoede 목소리)</span>
+        </button>
+        <button id="autoTalkBtn" type="button" class="w-full py-2 px-4 rounded-2xl bg-white/90 hover:bg-purple-50 border border-purple-200 text-purple-900 text-[11px] font-bold flex items-center justify-center gap-2 shadow-sm transition">
+          <span id="autoTalkDot" class="w-2 h-2 rounded-full bg-gray-300"></span>
+          <span id="autoTalkLabel">기본 음성 연속 티키타카 OFF</span>
+        </button>
       </aside>
 
       <!-- RIGHT: ONLY TWO TABS (대화하기 / 자료 업로드) -->
@@ -289,7 +297,7 @@
       chloe: {
         name: 'Chloe', koName: '클로이',
         badge: '서강초 1학년 · 곧 2학년 · 중상급',
-        speed: 0.95,
+        speed: 1.05,
         defaultStory: 'chloe_day',
         bio: 'Chloe is a Korean girl in 1st grade at Sogang Elementary (soon 2nd grade). She practices piano, performs hula hooping at talent shows, loves inline skating, drawing, LEGO, and cozy time at home. She and her sister Bella are super into Demon Hunters and love cats (cannot keep one due to allergies).',
         levelGuide: 'confident elementary English speaker (natural, slightly richer 2nd-3rd grade American English)',
@@ -298,7 +306,7 @@
       bella: {
         name: 'Bella', koName: '벨라',
         badge: '배영유치원 7살 · 입문',
-        speed: 0.8,
+        speed: 0.92,
         defaultStory: 'bella_day',
         bio: 'Bella is a 7-year-old Korean girl with long hair at Baeyoung Kindergarten, starting elementary school soon with her older sister Chloe. She loves playing outside, collecting tiny cute things, and making friends easily. She and Chloe love Demon Hunters and cute cats (cannot keep one due to allergies).',
         levelGuide: '7-year-old beginner (very short, simple, warm 1-2 sentences with easy words and A/B choice questions)',
@@ -531,14 +539,33 @@
       } catch (e) {}
       const u = new SpeechSynthesisUtterance(String(text).trim());
       activeUtterance = u; // prevent GC cutting off speech on iOS/Android
-      u.lang = 'en-US'; u.volume = 1; u.rate = Number(state.speed) || 0.9; u.pitch = 1.06;
+      u.lang = 'en-US'; u.volume = 1; u.rate = Number(state.speed) || 1.02; u.pitch = 1.02;
       const list = synth.getVoices() || voices;
-      const pick = list.find(v => v.name === state.voiceName)
-        || list.find(v => /^en[-_]US/i.test(v.lang))
-        || list.find(v => /^en/i.test(v.lang));
+      function scoreVoice(v) {
+        const n = (v.name || '').toLowerCase();
+        const l = (v.lang || '').toLowerCase();
+        let s = 0;
+        if (l.startsWith('en-us')) s += 40;
+        else if (l.startsWith('en')) s += 15;
+        if (/(premium|enhanced|neural|natural|siri)/.test(n)) s += 60;
+        if (/(samantha|ava|zoe|allison|nicky|karen|aria|jenny|michelle|google us english)/.test(n)) s += 45;
+        if (/(female|woman)/.test(n)) s += 10;
+        if (/(fred|albert|bad news|bells|boing|bubbles|cellos|deranged|good news|hysterical|junior|organ|pipe|ralph|superstar|trinoids|whisper|zarvox|espeak)/.test(n)) s -= 100;
+        return s;
+      }
+      const bestAuto = [...list].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+      const pick = list.find(v => v.name === state.voiceName) || bestAuto;
       if (pick) u.voice = pick;
       u.onstart = () => setTutorMode('speaking');
-      u.onend = () => { activeUtterance = null; setTutorMode('idle'); };
+      u.onend = () => {
+        activeUtterance = null;
+        setTutorMode('idle');
+        if (window.autoTalkOn && !listening) {
+          setTimeout(() => {
+            if (window.autoTalkOn && !listening && !activeUtterance) toggleMic();
+          }, 420);
+        }
+      };
       u.onerror = (ev) => {
         activeUtterance = null;
         setTutorMode('idle');
@@ -567,6 +594,7 @@
         const t = e.results?.[0]?.[0]?.transcript || '';
         listening = false; setTutorMode('idle');
         if (t.trim()) {
+          if (handleVoiceCommand(t.trim())) return;
           if (state.tab === 'upload') markShadow();
           else sendChat(t.trim());
         }
@@ -1129,6 +1157,344 @@ Return ONLY JSON: {"reply":"...","tip":"..."}.`;
         if (currentUrl && target === currentSlot && !activeEl.paused) return;
         crossfadeTo(target);
       };
+    })();
+
+
+    // === Hands-Free Continuous 티키타카 Mode ===
+    window.autoTalkOn = false;
+    let quietRetries = 0;
+    function updateAutoTalkUI() {
+      const btn = document.getElementById('autoTalkBtn');
+      const dot = document.getElementById('autoTalkDot');
+      const lbl = document.getElementById('autoTalkLabel');
+      if (!btn || !dot || !lbl) return;
+      if (window.autoTalkOn) {
+        btn.className = 'w-full py-2.5 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
+        lbl.textContent = '연속 티키타카 ON · 듣고 말하기 자동 (누르면 정지)';
+      } else {
+        btn.className = 'w-full py-2.5 px-4 rounded-2xl bg-white/90 hover:bg-purple-50 border border-purple-200 text-purple-900 text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-gray-300';
+        lbl.textContent = '연속 티키타카 OFF (누르면 버튼 없이 대화)';
+      }
+    }
+    const autoTalkBtn = document.getElementById('autoTalkBtn');
+    if (autoTalkBtn) {
+      autoTalkBtn.addEventListener('click', () => {
+        unlockSpeech();
+        window.autoTalkOn = !window.autoTalkOn;
+        quietRetries = 0;
+        updateAutoTalkUI();
+        if (window.autoTalkOn) {
+          showToast('연속 티키타카 ON! 이제 버튼 안 눌러도 자동으로 듣고 대답해요.');
+          if (!listening && !activeUtterance) toggleMic();
+        } else {
+          if (listening && rec) { try { rec.stop(); } catch (e) {} listening = false; }
+          setTutorMode('idle');
+          showToast('연속 티키타카를 멈췄어요.');
+        }
+      });
+    }
+
+
+    // === Full Voice Control Router (hands-free commands) ===
+    function handleVoiceCommand(raw) {
+      const s = (raw || '').toLowerCase().trim();
+      const has = (re) => re.test(s);
+      if (has(/^(stop|pause|bye|goodbye|quiet|be quiet|그만|잠깐|멈춰|정지)/)) {
+        window.autoTalkOn = false;
+        if (typeof updateAutoTalkUI === 'function') updateAutoTalkUI();
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast('음성 대화를 잠시 멈췄어요!');
+        return true;
+      }
+      if (has(/(say that again|repeat|one more time|다시 말해|다시 읽어|한번 더)/)) {
+        const last = [...(state.chats[state.child] || [])].reverse().find(m => m.role === 'assistant');
+        if (last) speak(last.text);
+        return true;
+      }
+      if (has(/(slower|speak slowly|too fast|천천히|느리게)/)) {
+        state.speed = Math.max(0.7, Number((Number(state.speed || 1.0) - 0.12).toFixed(2)));
+        save();
+        speak(`Okay! I'll speak slower now.`);
+        showToast(`말하기 속도: ${state.speed}x`);
+        return true;
+      }
+      if (has(/(faster|speak faster|too slow|빠르게|빨리)/)) {
+        state.speed = Math.min(1.25, Number((Number(state.speed || 1.0) + 0.12).toFixed(2)));
+        save();
+        speak(`Got it! A little faster now!`);
+        showToast(`말하기 속도: ${state.speed}x`);
+        return true;
+      }
+      if (has(/(random question|ask me a question|new question|질문해줘|질문 해줘|랜덤 질문)/)) {
+        speakFromBank('q'); return true;
+      }
+      if (has(/(american expression|new expression|teach me an expression|표현 알려줘|미국식 표현)/)) {
+        speakFromBank('e'); return true;
+      }
+      if (has(/(give me a hint|hint please|help me answer|힌트|모르겠어)/)) {
+        speakFromBank('a'); return true;
+      }
+      if (has(/(switch to chloe|i am chloe|i'm chloe|클로이)/)) {
+        state.child = 'chloe'; state.speed = PROFILES.chloe.speed; render(); save();
+        speak(`Hi Chloe! Ready to chat?`); return true;
+      }
+      if (has(/(switch to bella|i am bella|i'm bella|벨라)/)) {
+        state.child = 'bella'; state.speed = PROFILES.bella.speed; render(); save();
+        speak(`Hi Bella! Ready to play and talk?`); return true;
+      }
+      return false;
+    }
+
+
+    // === Real-Time Gemini Live API (WebSocket audio-to-audio, Aoede warm voice!) ===
+    (function setupGeminiLive() {
+      let ws = null;
+      let liveOn = false;
+      let micStream = null;
+      let micCtx = null;
+      let micProc = null;
+      let playCtx = null;
+      let nextPlayTime = 0;
+      let activeSources = [];
+      let liveAiBubble = '';
+      let liveUserBubble = '';
+
+      function setLiveUI(on, text) {
+        const btn = document.getElementById('geminiLiveBtn');
+        const dot = document.getElementById('liveDot');
+        const lbl = document.getElementById('liveLabel');
+        if (!btn || !dot || !lbl) return;
+        if (on) {
+          btn.className = 'w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg transition';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-white animate-pulse';
+          lbl.textContent = text || '🟢 실시간 대화 중 — 편하게 말하세요 (누르면 종료)';
+        } else {
+          btn.className = 'w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 hover:opacity-95 text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg transition';
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-white/60';
+          lbl.textContent = text || '✨ Gemini Live 실시간 대화 시작 (Aoede 목소리)';
+        }
+      }
+
+      function stopAllPlayback() {
+        activeSources.forEach(s => { try { s.stop(); } catch (e) {} });
+        activeSources = [];
+        if (playCtx) nextPlayTime = playCtx.currentTime;
+      }
+
+      function base64FromInt16(int16) {
+        const bytes = new Uint8Array(int16.buffer);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function downsampleTo16k(float32, inRate) {
+        if (inRate === 16000) {
+          const out = new Int16Array(float32.length);
+          for (let i = 0; i < float32.length; i++) {
+            const s = Math.max(-1, Math.min(1, float32[i]));
+            out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+          }
+          return out;
+        }
+        const ratio = inRate / 16000;
+        const newLen = Math.round(float32.length / ratio);
+        const out = new Int16Array(newLen);
+        for (let i = 0; i < newLen; i++) {
+          const idx = Math.min(float32.length - 1, Math.round(i * ratio));
+          const s = Math.max(-1, Math.min(1, float32[idx]));
+          out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        }
+        return out;
+      }
+
+      function queuePcm24k(b64) {
+        if (!playCtx) return;
+        const bin = atob(b64);
+        const len = bin.length / 2;
+        const f32 = new Float32Array(len);
+        for (let i = 0; i < len; i++) {
+          const lo = bin.charCodeAt(i * 2);
+          const hi = bin.charCodeAt(i * 2 + 1);
+          let val = (hi << 8) | lo;
+          if (val >= 0x8000) val -= 0x10000;
+          f32[i] = val / 0x8000;
+        }
+        const buf = playCtx.createBuffer(1, len, 24000);
+        buf.getChannelData(0).set(f32);
+        const src = playCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(playCtx.destination);
+        const startAt = Math.max(playCtx.currentTime, nextPlayTime);
+        src.start(startAt);
+        nextPlayTime = startAt + buf.duration;
+        activeSources.push(src);
+        setTutorMode('speaking');
+        src.onended = () => {
+          activeSources = activeSources.filter(x => x !== src);
+          if (!activeSources.length && liveOn) setTutorMode('listening');
+        };
+      }
+
+      function stopLive(silent) {
+        liveOn = false;
+        stopAllPlayback();
+        try { if (micProc) micProc.disconnect(); } catch (e) {}
+        try { if (micStream) micStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+        try { if (micCtx) micCtx.close(); } catch (e) {}
+        try { if (ws) ws.close(); } catch (e) {}
+        micProc = null; micStream = null; micCtx = null; ws = null;
+        setLiveUI(false);
+        setTutorMode('idle');
+        if (!silent) showToast('실시간 대화를 종료했어요.');
+      }
+
+      async function startLive() {
+        const apiKey = (state.apiKey || '').trim();
+        if (!apiKey) {
+          showToast('오른쪽 위 ⚙️ 설정에 Gemini API 키(AQ...)를 먼저 넣어주세요!');
+          const modal = document.getElementById('settingsModal');
+          if (modal) modal.classList.remove('hidden');
+          return;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        window.autoTalkOn = false;
+        if (typeof updateAutoTalkUI === 'function') updateAutoTalkUI();
+
+        setLiveUI(true, '연결 중...');
+        try {
+          playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+          await playCtx.resume();
+          nextPlayTime = playCtx.currentTime;
+
+          micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+          micCtx = new (window.AudioContext || window.webkitAudioContext)();
+          await micCtx.resume();
+
+          const wsUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(apiKey)}`;
+          ws = new WebSocket(wsUrl);
+          liveOn = true;
+
+          ws.onopen = () => {
+            const p = profile();
+            const ctx = getDailyContext();
+            const sys = `You are Stephanie, a warm, lively, pretty college-freshman older-sister English friend talking LIVE right next to ${p.name} (${p.koName}).
+Today: ${ctx.dayName} (${ctx.dateStr}), ${ctx.timeSlot}. Season: ${ctx.seasonNote}. Weather in Seoul: ${ctx.weather || 'unknown'}.
+About ${p.name}: ${p.bio}
+Level: ${p.levelGuide}
+Live voice rules:
+- Sound 100% real, warm, playful, and natural — laugh softly, react genuinely ("Oh no way!", "Aww really?", "High five!").
+- Keep turns short and snappy (1-2 natural sentences) so it feels like real back-and-forth chat, NOT a lecture.
+- Gently teach 1 nicer American expression when helpful, never sounding like a strict textbook.
+- Ask ONLY ONE simple fun question at a time.
+- Start immediately with a warm, casual, weather/day-aware greeting like "Hey ${p.name}! It's a chilly ${ctx.dayName} — how's your day going?"`;
+            ws.send(JSON.stringify({
+              setup: {
+                model: 'models/gemini-live-1',
+                generationConfig: {
+                  responseModalities: ['AUDIO'],
+                  speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Aoede' } } }
+                },
+                systemInstruction: { parts: [{ text: sys }] },
+                inputAudioTranscription: {},
+                outputAudioTranscription: {}
+              }
+            }));
+
+            // Start streaming microphone PCM16 @ 16kHz
+            const source = micCtx.createMediaStreamSource(micStream);
+            micProc = micCtx.createScriptProcessor(4096, 1, 1);
+            source.connect(micProc);
+            micProc.connect(micCtx.destination);
+            micProc.onaudioprocess = (ev) => {
+              if (!liveOn || !ws || ws.readyState !== 1) return;
+              const f32 = ev.inputBuffer.getChannelData(0);
+              const pcm16 = downsampleTo16k(f32, micCtx.sampleRate);
+              ws.send(JSON.stringify({
+                realtimeInput: { mediaChunks: [{ mimeType: 'audio/pcm;rate=16000', data: base64FromInt16(pcm16) }] }
+              }));
+            };
+          };
+
+          ws.onmessage = async (event) => {
+            let text = event.data;
+            if (text instanceof Blob) text = await text.text();
+            let msg;
+            try { msg = JSON.parse(text); } catch (e) { return; }
+
+            if (msg.setupComplete) {
+              setLiveUI(true, '🟢 실시간 대화 중 — 편하게 말하세요 (누르면 종료)');
+              setTutorMode('listening');
+              // Trigger warm opening greeting from Stephanie right away!
+              ws.send(JSON.stringify({
+                clientContent: {
+                  turns: [{ role: 'user', parts: [{ text: 'Say a super warm, brief opening greeting now!' }] }],
+                  turnComplete: true
+                }
+              }));
+              return;
+            }
+
+            const sc = msg.serverContent;
+            if (!sc) return;
+
+            if (sc.interrupted) {
+              stopAllPlayback();
+              setTutorMode('listening');
+              return;
+            }
+
+            if (sc.inputTranscription && sc.inputTranscription.text) {
+              liveUserBubble += sc.inputTranscription.text;
+            }
+            if (sc.outputTranscription && sc.outputTranscription.text) {
+              liveAiBubble += sc.outputTranscription.text;
+            }
+            if (sc.modelTurn && sc.modelTurn.parts) {
+              sc.modelTurn.parts.forEach(part => {
+                if (part.inlineData && part.inlineData.data && String(part.inlineData.mimeType || '').includes('audio')) {
+                  queuePcm24k(part.inlineData.data);
+                }
+              });
+            }
+            if (sc.turnComplete) {
+              if (liveUserBubble.trim()) {
+                state.chats[state.child].push({ role: 'user', text: liveUserBubble.trim() });
+                liveUserBubble = '';
+              }
+              if (liveAiBubble.trim()) {
+                state.chats[state.child].push({ role: 'assistant', text: liveAiBubble.trim() });
+                liveAiBubble = '';
+              }
+              render(); save();
+            }
+          };
+
+          ws.onerror = () => {
+            showToast('Gemini Live 연결에 실패했어요 — API 키와 요금제/네트워크를 확인해 주세요.');
+            stopLive(true);
+          };
+          ws.onclose = (ev) => {
+            if (liveOn) {
+              showToast(`실시간 대화가 종료되었어요 (코드 ${ev.code})`);
+              stopLive(true);
+            }
+          };
+        } catch (err) {
+          showToast('마이크 권한을 허용해야 실시간 대화가 돼요!');
+          stopLive(true);
+        }
+      }
+
+      const btn = document.getElementById('geminiLiveBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          if (liveOn) stopLive(false);
+          else startLive();
+        });
+      }
     })();
 
     render();
